@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Maison d'Aube — 白屿光-Alba 的线上法式咖啡馆：节目单、店长日志、视频鉴赏、悄悄话、羽毛积分与留言箱。">
+<title>Maison d’Aube — 白屿光-Alba 的线上咖啡馆（白色版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 黑金 · 法式优雅（全站统一主页质感） */
+  --bg:#080706; --bg2:#100e0c; --paper:#151210; --paper2:#1d1916;
+  --ink:#f0eadc; --ink2:#bdb2a0; --ink3:#8b8070;
+  --line:rgba(201,168,106,.24); --line2:rgba(201,168,106,.14);
+  --gold:#d9b981; --gold-l:rgba(201,168,106,.45); --gold-p:rgba(201,168,106,.11);
+  --rose:#c98d84; --rose-p:rgba(190,110,100,.14);
+  --sage:#9fb39c; --sage-p:rgba(140,168,138,.13);
+  --shadow:0 12px 36px rgba(0,0,0,.55);
+  --shadow-s:0 3px 14px rgba(0,0,0,.4);
+  --serif:'Cormorant Garamond','Noto Serif SC','Songti SC','STSong',serif;
+  --sans:'Noto Sans SC','PingFang SC','Hiragino Sans GB',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.75;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.4;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.035"/></feComponentTransfer></filter><rect width="180" height="180" filter="url(%23n)"/></svg>');
+}
+img{max-width:100%}
+a{color:var(--rose);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--rose);outline-offset:2px
+}
+
+/* ============ 外壳 ============ */
+.app{height:100vh;display:flex;flex-direction:column;position:relative;z-index:2}
+.topbar{
+  flex:0 0 auto;background:var(--paper);border-bottom:1px solid var(--line);
+  padding:10px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.monogram{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--gold-l);
+  display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:16px;
+  color:var(--gold);background:var(--gold-p);flex:0 0 auto;
+}
+.brand-txt{line-height:1.15}
+.brand-txt .fr{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.03em}
+.brand-txt .cn{font-size:11px;color:var(--ink2);letter-spacing:.18em}
+.top-spacer{flex:1}
+.live-pill{
+  display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--paper2);font-size:12.5px;letter-spacing:.05em;white-space:nowrap;
+}
+.live-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.live-pill.on{border-color:rgba(201,110,100,.6);background:var(--rose-p);color:var(--rose)}
+.live-pill.on .dot{background:#c9534b;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,83,75,.5)}70%{box-shadow:0 0 0 7px rgba(201,83,75,0)}100%{box-shadow:0 0 0 0 rgba(201,83,75,0)}}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:8px 17px;border-radius:999px;border:1px solid var(--gold);
+  background:var(--paper);color:var(--ink);cursor:pointer;font-size:13.5px;letter-spacing:.04em;
+  transition:.2s;white-space:nowrap;font-family:var(--sans);
+}
+.btn:hover{background:var(--gold-p);transform:translateY(-1px);text-decoration:none}
+.btn-solid{background:linear-gradient(135deg,#e6cf9d,#b99056);border-color:#d9b981;color:#17130e;font-weight:700}
+.btn-solid:hover{background:linear-gradient(135deg,#f0dcae,#c79c5f);border-color:#f0dcae}
+.btn-ghost{border-color:var(--line);color:var(--ink2)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--ink)}
+.btn-sm{padding:5px 12px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.owner-chip{
+  font-size:12px;color:var(--rose);border:1px solid var(--gold-l);background:var(--rose-p);
+  border-radius:999px;padding:5px 12px;white-space:nowrap;
+}
+
+.app-body{flex:1;display:flex;min-height:0}
+.sidebar{display:none} /* 左侧栏目表已移除，栏目全部从主页门厅进入 */
+.nav-group{margin-bottom:18px}
+.nav-group .gt{
+  font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:var(--gold);
+  text-transform:uppercase;padding:0 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.nav-group .gt::after{content:"";flex:1;border-bottom:1px solid var(--line)}
+.nav-item{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  padding:9px 13px;margin:2px 0;border-radius:10px;border:1px solid transparent;
+  background:transparent;cursor:pointer;color:var(--ink2);transition:.18s;font-size:14px;
+}
+.nav-item .ni{
+  width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:grid;place-items:center;
+  background:var(--paper);border:1px solid var(--line);font-family:var(--serif);font-size:13px;color:var(--gold);
+}
+.nav-item:hover{background:var(--paper);color:var(--ink)}
+.nav-item.active{background:var(--paper);border-color:var(--gold-l);color:var(--rose);box-shadow:var(--shadow-s)}
+.nav-item.active .ni{background:var(--rose-p);border-color:var(--gold-l);color:var(--rose)}
+.nav-item .feather-badge{margin-left:auto;font-size:11px;color:var(--gold);font-weight:700}
+.side-foot{padding:14px 12px 0;margin-top:8px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3);line-height:1.9}
+
+.stage{flex:1;overflow-y:auto;position:relative}
+.stage-inner{max-width:960px;margin:0 auto;padding:34px 38px 60px}
+.view{display:none;animation:fade .28s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ============ 通用排版 ============ */
+.eyebrow{font-family:var(--serif);font-style:italic;font-size:15px;letter-spacing:.12em;color:var(--gold)}
+.view-head{margin-bottom:26px}
+.view-head h1{
+  font-family:var(--serif);font-size:clamp(28px,3.4vw,40px);font-weight:700;margin:2px 0 6px;letter-spacing:.02em;
+}
+.view-head .orn{display:flex;align-items:center;gap:12px;margin:8px 0}
+.view-head .orn i{flex:1;max-width:150px;border-bottom:1px solid var(--gold-l)}
+.view-head .orn b{color:var(--gold);font-weight:400}
+.view-head p{color:var(--ink2);margin:0;font-size:13.8px}
+.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  padding:20px 22px;box-shadow:var(--shadow-s);
+}
+.card + .card{margin-top:16px}
+.card-title{
+  font-family:var(--serif);font-size:19px;font-weight:700;margin:0 0 12px;
+  display:flex;align-items:center;gap:9px;
+}
+.card-title .fr{font-style:italic;color:var(--gold);font-weight:400;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.muted{color:var(--ink2)}
+.time{font-size:12px;color:var(--ink3)}
+.chip{
+  font-size:11.5px;border-radius:999px;padding:2px 10px;letter-spacing:.05em;
+  background:var(--gold-p);color:var(--gold);border:1px solid var(--gold-l);white-space:nowrap;
+}
+.chip.rose{background:var(--rose-p);color:var(--rose);border-color:var(--gold-l)}
+.chip.sage{background:var(--sage-p);color:var(--sage);border-color:#cfd8cc}
+.field{display:grid;gap:6px}
+.field label{font-size:12.5px;color:var(--ink2);letter-spacing:.06em}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;
+  background:var(--paper2);font-size:14px;transition:.18s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--gold);background:var(--paper);box-shadow:0 0 0 3px rgba(184,147,90,.12);outline:none
+}
+.field textarea{min-height:84px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.empty{text-align:center;color:var(--ink3);padding:30px 10px;font-size:13.5px}
+.empty .sym{font-family:var(--serif);font-size:26px;color:var(--gold-l);display:block;margin-bottom:6px}
+.locked{
+  text-align:center;padding:48px 24px;border:1px dashed var(--gold-l);border-radius:14px;
+  background:linear-gradient(180deg,var(--paper),var(--paper2));
+}
+.locked .sym{font-family:var(--serif);font-size:36px;color:var(--gold)}
+.locked h3{font-family:var(--serif);font-size:22px;margin:8px 0}
+.locked p{color:var(--ink2);margin:6px auto 0;max-width:44ch}
+
+/* ============ 店面首页 ============ */
+.shop-hero{
+  position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(135deg,var(--paper),var(--paper2));
+  padding:34px 36px;box-shadow:var(--shadow);
+}
+.shop-hero::before{
+  content:"";position:absolute;top:-100px;right:-60px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(217,195,155,.28),transparent 68%);
+}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;position:relative}
+.shop-title{font-family:var(--serif);font-size:clamp(36px,4.4vw,54px);font-weight:700;margin:6px 0 2px;line-height:1.12;letter-spacing:.01em}
+.shop-sub{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--gold);margin-bottom:16px}
+.shop-desc{color:var(--ink2);max-width:42ch;margin:0 0 20px;font-size:14px}
+.shop-links{display:flex;gap:10px;flex-wrap:wrap}
+.shop-stats{display:flex;gap:26px;margin-top:24px;flex-wrap:wrap}
+.shop-stats .num{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--rose);line-height:1.1}
+.shop-stats .lbl{font-size:11.5px;color:var(--ink2);letter-spacing:.1em}
+.arches{display:flex;justify-content:center;align-items:flex-end;gap:14px}
+.arch{
+  width:47%;border-radius:120px 120px 12px 12px;overflow:hidden;
+  border:1px solid var(--gold-l);box-shadow:var(--shadow);background:var(--paper);position:relative;
+}
+.arch img{display:block;width:100%;height:auto}
+.arch::after{content:"";position:absolute;inset:5px;border:1px solid rgba(184,147,90,.35);border-radius:116px 116px 8px 8px;pointer-events:none}
+.arch.a1{transform:translateY(-10px) rotate(-1.5deg)}
+.arch.a2{transform:rotate(1.5deg)}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.quick-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 12px;
+  cursor:pointer;transition:.2s;text-align:center;
+}
+.quick-card:hover{border-color:var(--gold-l);box-shadow:var(--shadow);transform:translateY(-2px)}
+.quick-card .qc-s{font-family:var(--serif);font-size:22px;color:var(--gold)}
+.quick-card .qc-t{font-weight:600;font-size:13.5px;margin-top:2px}
+.quick-card .qc-d{font-size:11.5px;color:var(--ink3)}
+
+.live-box{
+  margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--paper);
+  padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:var(--shadow-s);
+}
+.live-box .lb-main{flex:1;min-width:200px}
+.live-box .lb-title{font-family:var(--serif);font-size:17px;font-weight:700}
+.live-box .lb-sub{font-size:12.5px;color:var(--ink2)}
+
+/* ============ 节目单 ============ */
+.program-list{display:grid;gap:12px}
+.program-row{
+  display:flex;align-items:center;gap:16px;background:var(--paper);border:1px solid var(--line);
+  border-radius:12px;padding:14px 18px;
+}
+.p-day{
+  flex:0 0 60px;height:60px;border-radius:50%;border:1px solid var(--gold-l);background:var(--gold-p);
+  display:grid;place-content:center;text-align:center;line-height:1.2;
+}
+.p-day .cn{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ink)}
+.p-day .en{font-size:9px;letter-spacing:.16em;color:var(--gold)}
+.p-main{flex:1;min-width:0}
+.p-title{font-family:var(--serif);font-size:17px;font-weight:700}
+.p-sub{font-size:12.5px;color:var(--ink2)}
+.p-time{font-family:var(--serif);font-size:18px;color:var(--rose);white-space:nowrap}
+.edit-mini{all:unset;cursor:pointer;font-size:12px;color:var(--gold);padding:4px 8px;border:1px solid var(--line);border-radius:8px}
+.edit-mini:hover{border-color:var(--gold);color:var(--rose)}
+.edit-mini.del{color:var(--rose);border-color:var(--gold-l)}
+
+/* ============ 日志小票 ============ */
+.journal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
+.ticket{
+  background:var(--paper2);border:1px solid var(--line);border-radius:6px;
+  padding:20px 20px 16px;position:relative;box-shadow:var(--shadow-s);
+}
+.ticket:nth-child(odd){transform:rotate(-.4deg)}
+.ticket:nth-child(even){transform:rotate(.4deg)}
+.ticket::before{
+  content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-2deg);
+  width:76px;height:18px;background:rgba(217,195,155,.45);border:1px solid var(--gold-l);
+}
+.t-head{font-family:var(--serif);font-size:12.5px;color:var(--ink2);border-bottom:1px dashed var(--gold-l);padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between}
+.t-title{font-family:var(--serif);font-size:17.5px;font-weight:700;margin:0 0 8px}
+.t-body{font-size:13.5px;color:var(--ink2);margin:0 0 12px}
+.t-foot{font-size:11.5px;color:var(--gold);border-top:1px dashed var(--gold-l);padding-top:8px;display:flex;justify-content:space-between;align-items:center}
+
+/* ============ 列表卡片通用（视频/悄悄话/论坛/点单） ============ */
+.item-list{display:grid;gap:12px}
+.item-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 18px;
+}
+.item-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.item-title{font-family:var(--serif);font-size:17px;font-weight:700;margin:6px 0 4px;word-break:break-word}
+.item-body{color:var(--ink2);font-size:13.8px;margin:0;white-space:pre-wrap;word-break:break-word}
+.item-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.avatar-sm{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;border:1px solid var(--line)}
+.video-thumb{
+  width:100%;aspect-ratio:16/9;max-height:200px;border-radius:9px;border:1px solid var(--line);
+  background:linear-gradient(135deg,var(--gold-p),var(--rose-p));display:grid;place-items:center;
+  font-family:var(--serif);font-size:38px;color:var(--gold);margin:10px 0;
+}
+.url-line{font-size:12px;color:var(--rose);word-break:break-all}
+.reply-box{
+  margin-top:12px;padding:12px 14px;border-left:3px solid var(--gold);background:var(--gold-p);
+  border-radius:0 10px 10px 0;font-size:13.5px;
+}
+.reply-box .who{font-size:12px;color:var(--rose);font-weight:700;margin-bottom:3px}
+
+/* ============ 羽毛积分 ============ */
+.feather-hero{
+  border-radius:16px;border:1px solid var(--gold-l);
+  background:linear-gradient(135deg,var(--paper),var(--gold-p));padding:26px 28px;
+  display:flex;align-items:center;gap:24px;flex-wrap:wrap;
+}
+.feather-count{display:flex;align-items:center;gap:12px}
+.feather-count .f{
+  width:64px;height:64px;border-radius:50%;background:var(--paper);border:1px solid var(--gold-l);
+  display:grid;place-items:center;font-size:32px;box-shadow:var(--shadow-s);
+}
+.feather-count .n{font-family:var(--serif);font-size:44px;font-weight:700;color:var(--rose);line-height:1}
+.feather-count .u{font-size:13px;color:var(--ink2)}
+.progress-wrap{flex:1;min-width:220px}
+.progress-track{height:9px;border-radius:999px;background:rgba(201,168,106,.18);overflow:hidden;margin:8px 0 6px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold-l),var(--rose));border-radius:999px;transition:.4s}
+.rule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.rule{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.rule .r-n{font-family:var(--serif);font-size:20px;color:var(--rose);font-weight:700}
+.rule .r-d{font-size:12px;color:var(--ink2)}
+.menu-drinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.drink-opt{
+  border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:12px 8px;
+  text-align:center;cursor:pointer;transition:.18s;
+}
+.drink-opt:hover{border-color:var(--gold)}
+.drink-opt.sel{border-color:var(--rose);background:var(--rose-p);box-shadow:var(--shadow-s)}
+.drink-opt .d-e{font-size:24px}
+.drink-opt .d-n{font-size:12.5px;margin-top:3px}
+.ledger-list{display:grid;gap:6px;max-height:260px;overflow-y:auto}
+.ledger-row{display:flex;justify-content:space-between;font-size:13px;padding:7px 12px;border-bottom:1px dashed var(--line2)}
+.ledger-row .plus{color:var(--sage);font-weight:700}
+.ledger-row .minus{color:var(--rose);font-weight:700}
+
+/* ============ 私信提示 ============ */
+.privacy-note{
+  font-size:12.5px;color:var(--ink2);background:var(--sage-p);border:1px solid #cfd8cc;
+  border-radius:10px;padding:10px 14px;margin-bottom:16px;
+}
+
+/* ============ 弹窗 ============ */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(59,51,46,.38);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;z-index:150;padding:20px;
+}
+.modal-mask.show{display:flex}
+.modal{
+  background:var(--paper);border:1px solid var(--gold-l);border-radius:16px;
+  padding:26px 28px;width:min(460px,100%);box-shadow:0 24px 60px rgba(59,51,46,.22);
+  max-height:88vh;overflow-y:auto;
+}
+.modal h3{font-family:var(--serif);font-size:22px;margin:0 0 6px}
+.modal .m-sub{font-size:12.5px;color:var(--ink2);margin-bottom:18px}
+
+/* ============ Toast ============ */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(14px);
+  opacity:0;pointer-events:none;transition:.3s;z-index:160;
+  background:var(--paper2);color:#fdf8f0;border:1px solid var(--gold);
+  padding:11px 22px;border-radius:999px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.2);
+  max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+
+/* ============ 迎宾舞台首页（黑金 · 参考图风格） ============ */
+.stage-inner.home-mode{max-width:none;padding:0;margin:0}
+.hero3d{
+  position:relative;width:100%;height:calc(100vh - 60px);height:calc(100svh - 60px);min-height:560px;
+  overflow:hidden;color:#f0eadc;
+  background:radial-gradient(ellipse at 60% 42%,#1e1914 0%,#0b0a09 52%,#050505 100%);
+}
+.bh-bg{
+  position:absolute;inset:-4%;pointer-events:none;z-index:0;overflow:hidden;
+  will-change:transform;transition:transform .28s ease-out;
+  transform:translate3d(var(--px,0px),var(--py,0px),0);
+  opacity:.92;
+}
+/* 扩图铺满：cover 填满整个画面，彻底消除两侧黑框；整体下移让头顶不顶横栏 */
+.bh-bg-img{
+  position:absolute;inset:0;
+  background:url('assets/hero-illustration.png') center 20% / cover no-repeat;
+  transform:translateY(4%);
+}
+/* 顶部柔化渐变：让头顶与顶部横栏之间留出呼吸空间 */
+.bh-topfade{
+  position:absolute;left:0;right:0;top:0;height:clamp(110px,18vh,180px);
+  z-index:2;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(8,7,6,.92) 0%,rgba(8,7,6,.55) 42%,rgba(8,7,6,0) 100%);
+}
+.bh-sheen{
+  position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(112deg,transparent 40%,rgba(233,205,151,.10) 48%,rgba(255,244,220,.16) 50%,rgba(233,205,151,.08) 52%,transparent 60%);
+  background-size:260% 100%;background-position:120% 0;
+  animation:bhSheen 11s ease-in-out infinite;
+  mix-blend-mode:screen;
+}
+@keyframes bhSheen{0%,18%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+.bh-bg::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 62% 44%,rgba(206,176,118,.12),transparent 48%),
+    radial-gradient(ellipse at 60% 44%,transparent 52%,rgba(5,5,5,.36) 100%);
+  animation:bhGlow 12s ease-in-out infinite alternate;
+}
+@keyframes bhGlow{0%{opacity:.88}100%{opacity:1}}
+.h3-sparkle{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.h3-sparkle i{position:absolute;display:block;width:3px;height:3px;border-radius:50%;background:radial-gradient(circle,#fff6df,#c9a86a);box-shadow:0 0 9px rgba(224,190,124,.9);opacity:0;animation:h3float linear infinite}
+.h3-sparkle b{position:absolute;display:block;width:10px;height:14px;background:linear-gradient(135deg,#e8cf9d,#a97f47);border-radius:80% 0 80% 0;opacity:0;filter:drop-shadow(0 0 6px rgba(224,190,124,.55));animation:petalFall linear infinite}
+@keyframes h3float{0%{transform:translateY(0) scale(.5);opacity:0}18%{opacity:.9}82%{opacity:.75}100%{transform:translateY(-110px) scale(1.1);opacity:0}}
+@keyframes petalFall{0%{transform:translate(0,-40px) rotate(0deg);opacity:0}12%{opacity:.85}88%{opacity:.7}100%{transform:translate(60px,105vh) rotate(420deg);opacity:0}}
+.hall-mask{position:absolute;inset:0;z-index:8;background:rgba(12,11,10,.93);backdrop-filter:blur(10px);display:none;overflow-y:auto;color:#efe9dc}
+.hall-mask.show{display:block;animation:fade .28s ease}
+.hall-wrap{max-width:940px;margin:0 auto;padding:44px 32px 60px}
+.hall-head{text-align:center;margin-bottom:28px}
+.hall-head .eyebrow{font-family:var(--serif);font-style:italic;color:#c9a86a;letter-spacing:.16em;font-size:15px}
+.hall-head h2{font-family:var(--serif);font-size:clamp(28px,3.6vw,42px);margin:4px 0;color:#f5efe2}
+.hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.hall-card{background:rgba(255,255,255,.045);border:1px solid rgba(201,168,106,.32);border-radius:14px;padding:20px 16px;text-align:center;cursor:pointer;transition:.25s}
+.hall-card:hover{transform:translateY(-4px);border-color:#c9a86a;background:rgba(201,168,106,.10)}
+.hall-card .hc-sym{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;border:1px solid rgba(201,168,106,.5);background:rgba(201,168,106,.12);display:grid;place-items:center;font-family:var(--serif);font-size:20px;color:#e6cf9d}
+.hall-card .hc-t{font-family:var(--serif);font-size:17px;font-weight:700;color:#f5efe2}
+.hall-card .hc-d{font-size:11.5px;color:#b7ad9c;margin-top:3px}
+.hall-close{all:unset;cursor:pointer;position:absolute;right:26px;top:22px;font-size:13px;color:#dfd3bd;border:1px solid rgba(201,168,106,.4);border-radius:999px;padding:6px 15px;background:rgba(255,255,255,.05)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 反色 logo：左上角，不遮挡背景插画与内容 */
+.bh-logo{position:absolute;left:clamp(20px,3.6vw,52px);top:clamp(18px,3.2vh,36px);z-index:5;height:clamp(76px,12vh,132px);width:auto;object-fit:contain;filter:drop-shadow(0 2px 12px rgba(0,0,0,.85));pointer-events:none}
+
+/* 简约中央入口 */
+.bh-center{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:clamp(38px,7vh,80px);gap:18px}
+.bh-enter{display:inline-flex;align-items:center;gap:12px;padding:14px 34px;border-radius:999px;border:1px solid #d9b981;background:rgba(12,10,9,.72);backdrop-filter:blur(8px);color:#f3e6cc;font-family:var(--serif);font-size:17px;letter-spacing:.16em;cursor:pointer;transition:.3s;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.bh-enter:hover{background:linear-gradient(135deg,#e6cf9d,#b99056);color:#17130e;transform:translateY(-3px)}
+.bh-enter .ar{font-size:20px}
+
+/* 圆形快捷入口 */
+.bh-orbs{position:absolute;z-index:4;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;right:clamp(20px,3.6vw,52px);bottom:clamp(28px,4vh,48px)}
+.h3-orb{width:66px;height:66px;border-radius:50%;border:1px solid rgba(201,168,106,.45);background:rgba(18,16,14,.62);backdrop-filter:blur(6px);color:#e8dcc6;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.3s}
+.h3-orb:hover{transform:translateY(-5px) scale(1.05);border-color:#e6cf9d;background:rgba(201,168,106,.18)}
+.h3-orb .os{font-family:var(--serif);font-size:17px;color:#e6cf9d;line-height:1}
+.h3-orb .ot{font-size:9.5px;margin-top:2px;letter-spacing:.04em}
+
+/* 隐藏但保留给 JS 的元素 */
+.h3-badge{display:none}
+.h3-stats{display:none}
+#memberBanner{display:none}
+
+@media (max-width:900px),(max-aspect-ratio:1/1){
+  .bh-orbs{right:auto;left:50%;transform:translateX(-50%);bottom:clamp(96px,13vh,130px);justify-content:center}
+}
+@media (max-width:640px){
+  .bh-logo{height:72px}
+  .bh-enter{font-size:15px;padding:12px 26px}
+  .h3-orb{width:58px;height:58px}
+}
+
+/* ============ 论坛媒体与删除 ============ */
+.media-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.media-grid img{width:112px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;transition:.2s}
+.media-grid img:hover{border-color:var(--gold);transform:scale(1.03)}
+.media-grid video{max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--line);background:#000;display:block}
+.media-pending{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.media-pending .mp{position:relative;width:88px;height:88px;border-radius:10px;overflow:hidden;border:1px solid var(--gold-l)}
+.media-pending .mp img,.media-pending .mp video{width:100%;height:100%;object-fit:cover;display:block}
+.media-pending .mp .mp-del{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(0,0,0,.72);color:#fff;cursor:pointer;font-size:13px;line-height:20px;padding:0}
+.up-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.up-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1px dashed var(--gold-l);background:var(--paper2);color:var(--ink2);font-size:12.5px;cursor:pointer;transition:.2s}
+.up-btn:hover{border-color:var(--gold);color:var(--ink)}
+.up-btn input{display:none}
+.del-btn{all:unset;cursor:pointer;font-size:12px;color:var(--rose);border:1px solid var(--gold-l);border-radius:999px;padding:3px 11px;transition:.2s}
+.del-btn:hover{background:var(--rose-p);border-color:var(--rose)}
+.lightbox-img{max-width:100%;max-height:78vh;border-radius:10px;display:block;margin:0 auto}
+
+/* ============ 留言箱：隐藏翻牌 ============ */
+.flip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.flip-card{perspective:1000px;height:190px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,.8,.25,1)}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.flip-back{
+  background:linear-gradient(135deg,#26211c,#1a1613);border:1px solid var(--gold-l);
+  box-shadow:var(--shadow-s),inset 0 0 0 6px rgba(201,168,106,.12);
+}
+.flip-back .fb-emblem{width:56px;height:56px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:22px;color:var(--gold);margin-bottom:10px}
+.flip-back .fb-t{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.flip-back .fb-h{font-size:11.5px;color:var(--ink2);margin-top:6px;letter-spacing:.1em}
+.flip-front{
+  background:var(--paper);border:1px solid var(--line);transform:rotateY(180deg);
+  box-shadow:var(--shadow);justify-content:flex-start;text-align:left;overflow-y:auto;
+}
+.flip-front .ff-nick{font-weight:700;font-size:13.5px;color:var(--ink)}
+.flip-front .ff-body{font-size:13.5px;color:var(--ink2);margin:8px 0 0;white-space:pre-wrap;word-break:break-word}
+.flip-front .ff-time{font-size:11px;color:var(--ink3);margin-top:auto;padding-top:8px}
+
+/* ============ 录播日历 ============ */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{text-align:center;font-size:11.5px;letter-spacing:.1em;color:var(--ink3);padding:4px 0}
+.cal-cell{aspect-ratio:1;border:1px solid var(--line2);border-radius:10px;background:var(--paper2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--ink2);position:relative;transition:.2s}
+.cal-cell.empty{background:transparent;border-color:transparent}
+.cal-cell.has-rec{border-color:var(--gold);background:var(--gold-p);cursor:pointer;box-shadow:var(--shadow-s)}
+.cal-cell.has-rec:hover{transform:translateY(-2px);border-color:var(--ink)}
+.cal-cell.today{outline:1.5px solid var(--gold);outline-offset:-2px;font-weight:700;color:var(--ink)}
+.cal-cell .rec-dot{position:absolute;bottom:7px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.cal-cell .rec-num{font-size:10px;color:var(--gold);margin-top:2px}
+
+/* ============ 当月舰长回馈 ============ */
+.captain-hero{border-radius:16px;border:1px solid var(--gold-l);background:linear-gradient(135deg,var(--paper),var(--gold-p));padding:26px 28px;text-align:center}
+.captain-hero .ch-eyebrow{font-family:var(--serif);font-style:italic;letter-spacing:.16em;color:var(--gold)}
+.captain-hero h2{font-family:var(--serif);font-size:clamp(24px,3vw,34px);margin:6px 0}
+.captain-list{display:grid;gap:12px;margin-top:16px}
+.captain-item{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.captain-item .ci-ico{width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:1px solid var(--gold-l);background:var(--gold-p);display:grid;place-items:center;font-family:var(--serif);color:var(--gold);font-size:17px}
+
+/* ============ 鼠标拖尾 ============ */
+#trail{position:fixed;inset:0;pointer-events:none;z-index:180;mix-blend-mode:screen}
+
+/* 首页时顶栏与侧栏切暗金，与黑金舞台一体 */
+body.on-home .site-header,body.on-home .topbar{background:rgba(10,9,8,.94);border-color:rgba(201,168,106,.28)}
+body.on-home .brand,body.on-home .brand-txt .fr{color:#f0e6d2}
+body.on-home .brand-txt .cn,body.on-home .side-foot{color:#a99f8e}
+body.on-home .main-nav a{color:#bfb5a2}
+body.on-home .main-nav a:hover,body.on-home .main-nav a.active{color:#e6cf9d;border-color:rgba(201,168,106,.45);background:rgba(201,168,106,.10)}
+body.on-home .open-badge{color:#e6cf9d;border-color:rgba(201,168,106,.5)}
+body.on-home .sidebar{background:#0c0b0a;border-color:rgba(201,168,106,.22)}
+body.on-home .nav-group .gt{color:#c9a86a}
+body.on-home .nav-item{color:#bfb5a2}
+body.on-home .nav-item:hover{background:rgba(201,168,106,.08);color:#f0e6d2}
+body.on-home .nav-item.active{background:rgba(201,168,106,.12);border-color:rgba(201,168,106,.45);color:#e6cf9d}
+body.on-home .nav-item .ni{background:#151310;border-color:rgba(201,168,106,.3);color:#c9a86a}
+body.on-home .btn-ghost{color:#e8dcc6;border-color:rgba(201,168,106,.45)}
+body.on-home .btn-ghost:hover{background:rgba(201,168,106,.15)}
+body.on-home #trail{mix-blend-mode:screen}
+
+/* ============ 响应式 ============ */
+@media (max-width:900px){
+  .shop-grid,.grid2,.grid3{grid-template-columns:1fr}
+  .quick-grid{grid-template-columns:repeat(2,1fr)}
+  .arches{max-width:380px;margin:0 auto}
+  .stage-inner{padding:26px 22px 60px}
+  .stage-inner.home-mode{padding:0}
+}
+@media (max-width:680px){
+  .app-body{flex-direction:column-reverse}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand-txt .fr{font-size:17px}
+  .shop-hero{padding:24px 20px}
+  .form-row{grid-template-columns:1fr}
+  .program-row{flex-wrap:wrap}
+}
+
+/* ============ 白色法式淡雅主题（body.theme-light） ============ */
+body.theme-light{
+  --bg:#faf9f7; --bg2:#f2f0ec; --paper:#ffffff; --paper2:#f8f6f2;
+  --ink:#2e2b27; --ink2:#6f6860; --ink3:#a49c92;
+  --line:#e6e0d6; --line2:#f0ece5;
+  --gold:#a89066; --gold-l:#dbd0bc; --gold-p:#f5f0e6;
+  --rose:#9b6b63; --rose-p:#f5ece9;
+  --sage:#70806f; --sage-p:#edf1ec;
+  --shadow:0 12px 36px rgba(80,66,48,.09);
+  --shadow-s:0 3px 14px rgba(80,66,48,.06);
+}
+body.theme-light .hero3d{background:radial-gradient(ellipse at 60% 42%,#ffffff 0%,#f7f4ee 55%,#eee9df 100%);color:#2e2b27}
+body.theme-light .bh-bg{opacity:.96}
+body.theme-light .bh-bg-img{background-image:url('assets/hero-illustration-light.png')}
+body.theme-light .bh-topfade{background:linear-gradient(to bottom,rgba(255,253,249,.94) 0%,rgba(255,253,249,.55) 42%,rgba(255,253,249,0) 100%)}
+body.theme-light .bh-bg::after{
+  background:radial-gradient(ellipse at 60% 44%,rgba(255,253,248,.06) 60%,rgba(240,235,226,.35) 100%);
+}
+body.theme-light .bh-sheen{mix-blend-mode:multiply;opacity:.5}
+body.theme-light .bh-logo{filter:drop-shadow(0 2px 10px rgba(80,66,48,.12))}
+body.theme-light .bh-enter{background:rgba(255,253,249,.86);color:#2e2b27;border-color:#a89066;box-shadow:0 8px 30px rgba(80,66,48,.12)}
+body.theme-light .bh-enter:hover{background:linear-gradient(135deg,#e6d3ae,#b8945e);color:#1c1712}
+body.theme-light .h3-orb{background:rgba(255,255,255,.82);border-color:rgba(168,144,102,.5);color:#4a433b;box-shadow:0 4px 16px rgba(80,66,48,.08)}
+body.theme-light .h3-orb:hover{background:rgba(168,144,102,.14);border-color:#a89066}
+body.theme-light .h3-orb .os{color:#a89066}
+body.theme-light .h3-orb .ot{color:#6f6860}
+body.theme-light .hall-mask{background:rgba(250,248,244,.95);color:#2e2b27}
+body.theme-light .hall-head h2{color:#2e2b27}
+body.theme-light .hall-head .eyebrow{color:#a89066}
+body.theme-light .hall-card{background:#fff;border-color:#e6e0d6;box-shadow:var(--shadow-s)}
+body.theme-light .hall-card:hover{border-color:#a89066;background:#faf6ee}
+body.theme-light .hall-card .hc-t{color:#2e2b27}
+body.theme-light .hall-card .hc-d{color:#6f6860}
+body.theme-light .hall-card .hc-sym{color:#a89066;background:var(--gold-p)}
+body.theme-light .hall-close{color:#6f6860;border-color:#e6e0d6;background:#fff}
+body.theme-light .h3-sparkle i{background:radial-gradient(circle,#fff,#bfa679);box-shadow:0 0 8px rgba(168,144,102,.55)}
+body.theme-light #trail{mix-blend-mode:multiply}
+body.theme-light.on-home .topbar{background:rgba(255,253,249,.94);border-color:#e6e0d6}
+body.theme-light.on-home .brand,body.theme-light.on-home .brand-txt .fr{color:#2e2b27}
+body.theme-light.on-home .brand-txt .cn{color:#6f6860}
+body.theme-light.on-home .btn-ghost{color:#6f6860;border-color:#e6e0d6}
+body.theme-light.on-home .btn-ghost:hover{background:var(--gold-p)}
+body.theme-light.on-home #trail{mix-blend-mode:multiply}
+body.theme-light .btn-solid{background:linear-gradient(135deg,#c9ae80,#a78857);border-color:#c9ae80;color:#fffdf8}
+body.theme-light .toast{background:#2e2b27;color:#faf7f0}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body class="theme-light">
+<div class="app">
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <button id="homeBrand" type="button" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px" title="返回主页">
+      <div class="monogram">M·d’A</div>
+      <div class="brand-txt">
+        <div class="fr">Maison d’Aube</div>
+        <div class="cn">白屿光・ALBA 的线上咖啡馆</div>
+      </div>
+    </button>
+    <div class="top-spacer"></div>
+    <button class="btn btn-sm btn-ghost" id="themeBtn" type="button" title="切换黑金 / 白色主题">◐ 白色</button>
+    <button class="btn btn-sm btn-ghost" id="topHallBtn" type="button">全部栏目</button>
+    <button class="live-pill" id="livePill" type="button" title="点击查看开播状态详情">
+      <span class="dot"></span><span id="livePillTxt">同步开播状态…</span>
+    </button>
+    <a class="btn btn-sm" href="https://space.bilibili.com/3747582746562151?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">前往主播主页 ↗</a>
+    <span class="owner-chip hidden" id="ownerChip">✦ 店长模式</span>
+    <button class="btn btn-sm btn-solid" id="accountBtn" type="button">注册 / 登录</button>
+    <button class="btn btn-sm btn-ghost hidden" id="identityBtn" type="button">访客设定</button>
+    <button class="btn btn-sm btn-ghost" id="managerBtn" type="button">店长入口</button>
+  </header>
+
+  <div class="app-body">
+    <!-- 侧边导航 -->
+    <aside class="sidebar" aria-label="栏目导航">
+      <div class="nav-group">
+        <div class="gt">La Maison · 走进店里</div>
+        <button class="nav-item active" data-view="home"><span class="ni">✦</span>店面首页</button>
+        <button class="nav-item" data-view="program"><span class="ni">Ⅰ</span>本周节目单</button>
+        <button class="nav-item" data-view="journal"><span class="ni">Ⅱ</span>店长日志</button>
+        <button class="nav-item" data-view="about"><span class="ni">Ⅲ</span>关于店长</button>
+      </div>
+      <div class="nav-group">
+        <div class="gt">Les Salons · 客人互动</div>
+        <button class="nav-item" data-view="forum"><span class="ni">☕</span>客人论坛</button>
+        <button class="nav-item" data-view="videos"><span class="ni">▷</span>视频鉴赏</button>
+        <button class="nav-item" data-view="whispers"><span class="ni">✉</span>悄悄话</button>
+        <button class="nav-item" data-view="feathers"><span class="ni">❧</span>羽毛积分<span class="feather-badge" id="navFeather">0</span></button>
+        <button class="nav-item" data-view="mailbox"><span class="ni">✉</span>留言箱</button>
+      </div>
+      <div class="nav-group hidden" id="adminGroup">
+        <div class="gt">Administration · 店长管理</div>
+        <button class="nav-item" data-view="settings"><span class="ni">⚙</span>店长设置</button>
+      </div>
+      <div class="side-foot">
+        Maison d’Aube · 黎明之屋<br>
+        每一位客人，都有一杯留给你的位置。
+      </div>
+    </aside>
+
+    <!-- 单视图舞台 -->
+    <main class="stage" id="stage"><div class="stage-inner">
+
+      <!-- ========== 店面首页：简约黑金门面 ========== -->
+      <section class="view active" id="v-home">
+        <div class="hero3d" id="hero3d">
+          <div class="bh-bg" id="bhBg" aria-hidden="true"><div class="bh-bg-img"></div></div>
+          <div class="bh-topfade" aria-hidden="true"></div>
+          <div class="bh-sheen" aria-hidden="true"></div>
+          <div class="h3-sparkle" id="h3Sparkle" aria-hidden="true"></div>
+          <img class="bh-logo" src="assets/logo-alba-invert.png" alt="白屿光 Alba 标志">
+
+          <!-- 简约中央入口：点击进入全部栏目 -->
+          <div class="bh-center">
+            <button class="bh-enter" id="hallBtn" type="button">✦ 进入咖啡馆 <span class="ar">›</span></button>
+          </div>
+
+          <!-- 圆形快捷入口 -->
+          <div class="bh-orbs">
+            <button class="h3-orb" data-go="recordings" type="button" title="直播历"><span class="os">▦</span><span class="ot">直播历</span></button>
+            <button class="h3-orb" data-go="captain" type="button" title="会员房"><span class="os">♛</span><span class="ot">会员房</span></button>
+            <button class="h3-orb" data-go="forum" type="button" title="茶水间"><span class="os">☕</span><span class="ot">茶水间</span></button>
+            <button class="h3-orb" data-go="feathers" type="button" title="羽毛"><span class="os">❧</span><span class="ot">羽毛</span></button>
+          </div>
+
+          <!-- 保留给 JS 的隐藏元素 -->
+          <button class="h3-badge" id="liveTitle" type="button"><span class="d"></span><span id="liveBadgeTxt"></span></button>
+          <span id="liveSub" class="sr-only">直播间 1796122241</span>
+          <div class="h3-stats">
+            <span>今日到店 <b id="hsToday">0</b></span>
+            <span>累计常客 <b id="hsTotal">2,346</b></span>
+            <span>我的羽毛 <b id="hsFeather">0</b></span>
+            <span>我的编号 <b id="hsMember">—</b></span>
+          </div>
+          <div id="memberBanner"><button id="bannerRegBtn" type="button">注册</button></div>
+
+          <!-- 主页门厅：所有栏目集中选择跳转 -->
+          <div class="hall-mask" id="hallMask">
+            <button class="hall-close" id="hallClose" type="button">✕ 返回门廊</button>
+            <div class="hall-wrap">
+              <div class="hall-head">
+                <div class="eyebrow">Bienvenue dans la Maison</div>
+                <h2>请选择想去的房间</h2>
+                <p class="muted" style="font-size:13px">每一扇门后，都是店长与常客们的一段时光</p>
+              </div>
+              <div class="hall-grid" id="hallGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 本周节目单 ========== -->
+      <section class="view" id="v-program">
+        <div class="view-head">
+          <span class="eyebrow">La Programmation</span>
+          <h1>本周节目单</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>时间以直播间动态为准 · 店长可随时增删改</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+            <h3 class="card-title" style="margin:0"><span class="fr">Menu de la semaine</span> 直播菜单</h3>
+            <button class="btn btn-sm btn-solid hidden" id="addProgramBtn" type="button">＋ 新增场次</button>
+          </div>
+          <div class="program-list" id="programList"></div>
+        </div>
+      </section>
+
+      <!-- ========== 店长日志 ========== -->
+      <section class="view" id="v-journal">
+        <div class="view-head">
+          <span class="eyebrow">Journal de la Maison</span>
+          <h1>店长日志</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>开店前后的琐碎与心事，写在每日的小票上 · 店长可随时填写修改</p>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+          <button class="btn btn-sm btn-solid hidden" id="addJournalBtn" type="button">＋ 写一篇日志</button>
+        </div>
+        <div class="journal-grid" id="journalGrid"></div>
+      </section>
+
+      <!-- ========== 关于店长 ========== -->
+      <section class="view" id="v-about">
+        <div class="view-head">
+          <span class="eyebrow">À Propos</span>
+          <h1>关于店长</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>同一间 Maison d’Aube，两种光景，一位店长</p>
+        </div>
+        <div class="grid2" id="aboutCards"></div>
+      </section>
+
+      <!-- ========== 录播日历 ========== -->
+      <section class="view" id="v-recordings">
+        <div class="view-head">
+          <span class="eyebrow">Archives · 直播录播</span>
+          <h1>录播日历</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>按日期回看每一场直播 · 点击有标记的日期直接跳转录播 · 投稿链接由店长后续补充</p>
+        </div>
+        <div class="card">
+          <div class="cal-head">
+            <h3 class="card-title" style="margin:0"><span class="fr" id="calMonthFr">Calendrier</span> <span id="calMonthTxt"></span></h3>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="btn btn-sm btn-ghost" id="calPrev" type="button">‹ 上月</button>
+              <button class="btn btn-sm btn-ghost" id="calNext" type="button">下月 ›</button>
+              <button class="btn btn-sm btn-solid hidden" id="addRecBtn" type="button">＋ 补充录播</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <p class="time" style="margin:14px 0 0">✦ 目前还没有录播投稿，带金点的日期表示已补充录播，点击即可跳转观看。</p>
+        </div>
+        <div class="card" id="recListCard">
+          <h3 class="card-title"><span class="fr">Liste</span> 本月录播列表</h3>
+          <div id="recList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- ========== 当月舰长回馈 ========== -->
+      <section class="view" id="v-captain">
+        <div class="view-head">
+          <span class="eyebrow">Fidélité · 舰长回馈</span>
+          <h1>当月舰长回馈</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>致每一位登上这艘船的常客 · 内容由店长每月更新</p>
+        </div>
+        <div id="captainArea"></div>
+      </section>
+
+      <!-- ========== 客人论坛 ========== -->
+      <section class="view" id="v-forum">
+        <div class="view-head">
+          <span class="eyebrow">Le Salon</span>
+          <h1>客人论坛</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>常客们的茶水间 · 发帖、回帖、点赞都能攒羽毛（各 +1，每日有上限）</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <div class="tabs" id="forumTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+            <button class="btn btn-sm btn-solid" id="newThreadBtn" type="button">✍ 写新帖</button>
+          </div>
+          <form id="threadForm" class="hidden" style="border:1px dashed var(--gold-l);border-radius:12px;padding:16px;background:var(--paper2);margin-bottom:16px">
+            <div class="form-row">
+              <div class="field"><label>称呼</label><input id="f-nick" maxlength="20" placeholder="匿名常客"></div>
+              <div class="field"><label>板块</label><select id="f-cat"><option value="chat">咖啡闲聊</option><option value="live">直播感想</option><option value="fanart">同人创作</option><option value="notice">店内公告</option></select></div>
+            </div>
+            <div class="field" style="margin-top:10px"><label>标题 *</label><input id="f-title" maxlength="60" required placeholder="来开个话题吧"></div>
+            <div class="field" style="margin-top:10px"><label>内容 *</label><textarea id="f-body" maxlength="1200" placeholder="慢慢写，店里不赶时间（也可只发照片/视频）"></textarea></div>
+            <div class="up-row">
+              <label class="up-btn">📷 添加照片<input id="f-img" type="file" accept="image/*" multiple></label>
+              <label class="up-btn">🎬 添加视频<input id="f-vid" type="file" accept="video/*"></label>
+              <span class="time" style="align-self:center">照片/视频会压缩后保存在本机浏览器</span>
+            </div>
+            <div class="media-pending" id="f-pending"></div>
+            <div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" id="cancelThreadBtn">收起</button><button class="btn btn-sm btn-solid" type="submit">贴到论坛</button></div>
+          </form>
+          <div id="forumList" class="item-list"></div>
+          <div id="forumDetail" class="hidden"></div>
+        </div>
+      </section>
+
+      <!-- ========== 视频鉴赏 ========== -->
+      <section class="view" id="v-videos">
+        <div class="view-head">
+          <span class="eyebrow">Cinéma · 视频鉴赏</span>
+          <h1>视频鉴赏</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>把想让店长鉴赏的视频链接贴上来 · 投稿 +1 羽毛</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><span class="fr">Proposer</span> 投递视频链接</h3>
+          <form id="videoForm">
+            <div class="form-row">
+              <div class="field"><label>称呼</label><input id="v-nick" maxlength="20" placeholder="匿名常客"></div>
+              <div class="field"><label>视频标题 *</label><input id="v-title" maxlength="80" required placeholder="例：这段即兴太绝了"></div>
+            </div>
+            <div class="field" style="margin-top:10px"><label>视频链接（B站 / YouTube 等）*</label><input id="v-url" type="url" required placeholder="https://..."></div>
+            <div class="field" style="margin-top:10px"><label>想让店长看的原因（选填）</label><textarea id="v-note" maxlength="500" placeholder="比如：想听店长点评第 2 分钟的转音"></textarea></div>
+            <div class="form-actions"><button class="btn btn-sm btn-solid" type="submit">投递给店长鉴赏</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><span class="fr">À visionner</span> 待鉴赏清单 <span class="chip" id="videoCount">0</span></h3>
+          <div id="videoList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- ========== 悄悄话 ========== -->
+      <section class="view" id="v-whispers">
+        <div class="view-head">
+          <span class="eyebrow">Confidences · 悄悄话</span>
+          <h1>想对店长说的话</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>给店长的私密信笺 · 店长的回复仅你本人与店长可见</p>
+        </div>
+        <div class="privacy-note" id="privacyNote">
+          ✦ 隐私说明：每条悄悄话与回复按你的「访客身份」隔离，其他客人看不到店长给你的回信。当前为纯前端本地演示，正式多人使用需接入服务端鉴权。
+        </div>
+        <div class="card" id="whisperFormCard">
+          <h3 class="card-title"><span class="fr">Écrire</span> 写一句悄悄话</h3>
+          <form id="whisperForm">
+            <div class="field"><label>你的称呼</label><input id="w-nick" maxlength="20" placeholder="匿名常客"></div>
+            <div class="field" style="margin-top:10px"><label>想说的话 *</label><textarea id="w-body" maxlength="800" required placeholder="只有你和店长能看到的信笺～（投递 +1 羽毛）"></textarea></div>
+            <div class="form-actions"><button class="btn btn-sm btn-solid" type="submit">悄悄递给店长</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><span class="fr" id="whisperListFr">Mes lettres</span> <span id="whisperListTitle">我的信笺</span></h3>
+          <div id="whisperList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- ========== 羽毛积分 ========== -->
+      <section class="view" id="v-feathers">
+        <div class="view-head">
+          <span class="eyebrow">Plumes · 羽毛积分</span>
+          <h1>羽毛积分</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>每日签到、活跃论坛攒羽毛 · 满 150 根可点单咖啡等饮品，店长现实中真的请你喝</p>
+        </div>
+        <div class="feather-hero">
+          <div class="feather-count">
+            <div class="f" aria-hidden="true">🪶</div>
+            <div><div class="n" id="featherNum">0</div><div class="u">根羽毛</div></div>
+          </div>
+          <div class="progress-wrap">
+            <div style="font-size:13px;color:var(--ink2)" id="featherHint">距离兑换一杯饮品还差 150 根</div>
+            <div class="progress-track"><div class="progress-fill" id="featherBar" style="width:0%"></div></div>
+            <div style="font-size:11.5px;color:var(--ink3)">150 🪶 = 1 杯店长现实请客的咖啡 / 饮品</div>
+          </div>
+          <button class="btn btn-solid" id="checkinBtn" type="button">🪶 每日签到 +1</button>
+        </div>
+
+        <div class="grid2" style="margin-top:16px">
+          <div class="card">
+            <h3 class="card-title"><span class="fr">Comment gagner</span> 怎么攒羽毛</h3>
+            <div class="rule-grid" style="margin-top:0">
+              <div class="rule"><div class="r-n">+1</div><div class="r-d">每日签到</div></div>
+              <div class="rule"><div class="r-n">+1</div><div class="r-d">论坛发帖</div></div>
+              <div class="rule"><div class="r-n">+1</div><div class="r-d">论坛回帖</div></div>
+              <div class="rule"><div class="r-n">+1</div><div class="r-d">给帖子「请喝一杯」</div></div>
+              <div class="rule"><div class="r-n">+1</div><div class="r-d">投递鉴赏视频</div></div>
+              <div class="rule"><div class="r-n">+1</div><div class="r-d">写悄悄话</div></div>
+            </div>
+            <p class="time" style="margin:12px 0 0">＊ 每日积分获取设有上限，防止刷分；羽毛与兑换记录保存在本机浏览器。</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title"><span class="fr">Historique</span> 羽毛流水</h3>
+            <div class="ledger-list" id="ledgerList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><span class="fr">Commander</span> 用 150 根羽毛点单</h3>
+          <p class="muted" style="margin:0 0 12px;font-size:13px">攒够 150 根就能点一杯咖啡或饮品，店长会在现实中真的为你买一杯（活动细则以店长公告为准）。</p>
+          <form id="orderForm">
+            <div class="field"><label>选择饮品</label>
+              <div class="menu-drinks" id="drinksPicker"></div>
+            </div>
+            <div class="field" style="margin-top:12px"><label>备注（甜度 / 冰热 / 想说的话，选填）</label><input id="o-note" maxlength="120" placeholder="例：少冰、燕麦奶，谢谢店长"></div>
+            <div class="form-actions"><button class="btn btn-solid" id="orderSubmit" type="submit">🪶 消耗 150 羽毛点单</button></div>
+          </form>
+          <div id="myOrders" style="margin-top:18px"></div>
+        </div>
+      </section>
+
+      <!-- ========== 留言箱 ========== -->
+      <section class="view" id="v-mailbox">
+        <div class="view-head">
+          <span class="eyebrow">Boîte aux Lettres · 留言箱</span>
+          <h1>留言箱</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>仅在特殊直播活动期间由店长开启，直播时当场拆阅</p>
+        </div>
+        <div id="mailboxArea"></div>
+      </section>
+
+      <!-- ========== 店长设置（仅店长模式） ========== -->
+      <section class="view" id="v-settings">
+        <div class="view-head">
+          <span class="eyebrow">Administration</span>
+          <h1>店长设置</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>开播监测、留言箱开关、点单与悄悄话管理</p>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <h3 class="card-title"><span class="fr">En direct</span> 开播状态</h3>
+            <div class="field"><label>开播状态代理地址（可选，用于真实实时监测）</label><input id="setProxy" placeholder="https://xxx.workers.dev"></div>
+            <p class="time" style="margin:8px 0 12px">留空则直连 B站接口（可能被跨域拦截）；部署随站附带的 live-proxy-worker.js 并填此地址，即可全自动实时检测。</p>
+            <div class="field"><label>手动兜底状态</label>
+              <select id="setManualLive">
+                <option value="auto">自动检测（默认）</option>
+                <option value="true">强制显示「直播中」</option>
+                <option value="false">强制显示「未开播」</option>
+              </select>
+            </div>
+            <div class="form-actions"><button class="btn btn-sm btn-solid" id="saveLiveSet" type="button">保存开播设置</button></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title"><span class="fr">Boîte aux Lettres</span> 留言箱开关</h3>
+            <div class="field"><label>开启状态</label>
+              <select id="setMailOpen"><option value="false">关闭（客人不可见）</option><option value="true">开启（客人可投递）</option></select>
+            </div>
+            <div class="field" style="margin-top:10px"><label>主题标题</label><input id="setMailTitle" maxlength="60" placeholder="例：跨年特别场 · 想听你说的一句话"></div>
+            <div class="field" style="margin-top:10px"><label>活动说明（选填）</label><textarea id="setMailDesc" maxlength="300" placeholder="直播时会当场拆阅留言"></textarea></div>
+            <div class="form-actions"><button class="btn btn-sm btn-solid" id="saveMailSet" type="button">保存留言箱设置</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><span class="fr">Confidences</span> 回复客人的悄悄话</h3>
+          <p class="time" style="margin:0 0 12px">你的回复只有对应客人本人能看到。选择一条留言写下回信：</p>
+          <div id="ownerWhisperList" class="item-list"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><span class="fr">Commandes</span> 饮品点单处理</h3>
+          <div id="ownerOrderList" class="item-list"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><span class="fr">Les Membres</span> 会员名册 <span class="chip" id="memberCount">0</span></h3>
+          <p class="time" style="margin:0 0 12px">按注册顺序编号（No.0001 起），手机号已脱敏显示。</p>
+          <div id="memberRoster" class="item-list"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><span class="fr">Données</span> 数据管理</h3>
+          <p class="time">本店数据保存在当前浏览器 localStorage。可导出备份，或恢复为初始示例数据。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn btn-sm" id="exportDataBtn" type="button">导出数据 JSON</button>
+            <button class="btn btn-sm btn-ghost" id="resetDataBtn" type="button">恢复初始示例</button>
+          </div>
+        </div>
+      </section>
+
+    </div></main>
+  </div>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="modal-mask" id="modalMask"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var BILI_SPACE='https://space.bilibili.com/3747582746562151?spm_id_from=333.1007.0.0';
+  var BILI_LIVE='https://live.bilibili.com/1796122241';
+  var MID='3747582746562151';
+  var DIRECT_API='https://api.live.bilibili.com/room/v1/Room/getRoomInfoOld?mid='+MID;
+  var MANAGER_PASS='aube2027'; // 店长口令，可自行修改
+  var FEATHER_COST=150;
+  var DATA_KEY='aube_maison_v1';
+  var DRINKS=[
+    {id:'espresso',e:'☕',n:'热美式'},{id:'latte',e:'🥛',n:'拿铁'},
+    {id:'cappuccino',e:'☕',n:'卡布奇诺'},{id:'matcha',e:'🍵',n:'抹茶拿铁'},
+    {id:'mocha',e:'🍫',n:'摩卡'},{id:'cake',e:'🍰',n:'甜品切片'},
+    {id:'croissant',e:'🥐',n:'可颂'},{id:'tea',e:'🫖',n:'花果茶'}
+  ];
+  var CATS={chat:{n:'咖啡闲聊',c:'#b8935a'},live:{n:'直播感想',c:'#b26d65'},fanart:{n:'同人创作',c:'#7d937c'},notice:{n:'店内公告',c:'#5c5347'}};
+
+  /* ---------- 工具 ---------- */
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function pad(n){return String(n).padStart(2,'0');}
+  function timeAgo(t){
+    var d=Date.now()-t,m=Math.floor(d/60000);
+    if(m<1)return'刚刚';if(m<60)return m+' 分钟前';
+    var h=Math.floor(m/60);if(h<24)return h+' 小时前';
+    var dt=new Date(t);return (dt.getMonth()+1)+'月'+dt.getDate()+'日 '+pad(dt.getHours())+':'+pad(dt.getMinutes());
+  }
+  function todayStr(){return new Date().toISOString().slice(0,10);}
+  function uid(){return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  var toastEl=document.getElementById('toast'),toastTimer=null;
+  function toast(msg){
+    toastEl.textContent=msg;toastEl.classList.add('show');
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2800);
+  }
+  function avatarBg(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 'hsl('+(h%360)+',38%,87%)';}
+
+  /* ---------- 默认数据 ---------- */
+  function defaults(){
+    var now=Date.now(),H=3600e3;
+    return {
+      profile:{nick:'',uid:uid()},
+      accounts:[],            // 手机号注册账户，按注册顺序保存，顺序即会员编号
+      currentAccount:null,    // 当前登录账户的 uid，null 表示未登录访客
+      guest:{nick:'',uid:uid(),feathers:0,lastCheckin:'',dailyEarn:0,dailyDate:todayStr(),likedPosts:{},ledger:[]},
+      managerMode:false,
+      proxyUrl:'',manualLive:null,
+      feathers:0,lastCheckin:'',dailyEarn:0,dailyDate:todayStr(),likedPosts:{},repliedPosts:{},
+      ledger:[],
+      stats:{today:0,total:2346},
+      program:[
+        {day:'周三',en:'WED',time:'20:00',title:'杂谈回 ·「年末感谢祭：碎碎念大清算」',sub:'热红酒风味拿铁配 2026 年的坑与糖',tag:'杂谈'},
+        {day:'周五',en:'FRI',time:'21:00',title:'歌回 ·「冬夜点歌台：你点我唱」',sub:'点歌券优先兑换，安可曲由店内投票决定',tag:'歌回'},
+        {day:'周六',en:'SAT',time:'14:00',title:'游戏回 ·「一人恐怖游戏挑战」',sub:'弹幕护体计划正式启动',tag:'游戏回'},
+        {day:'周日',en:'SUN',time:'19:00',title:'创作回 ·「给店长画一套新年新衣」',sub:'采纳的设定会挂进 Maison d’Aube 的画廊',tag:'绘图杂谈'}
+      ],
+      journal:[
+        {no:'NO.0101',date:'2027.01.01 ☀ 晴',title:'元旦的第一杯热美式',body:'跨年直播熬到凌晨四点，嗓子有点哑，但满屏的「新年快乐」比咖啡还提神。把新年节目单贴上了墙，周五歌回的歌单已就位，记得来点歌。',mood:'像刚拉花成功的拿铁'},
+        {no:'NO.1231',date:'2026.12.31 ❄ 雪',title:'跨年夜，店里不打烊',body:'和大家一起倒数，弹幕刷得比咖啡机出蒸汽还快。有人点了《夜曲》，有人喊安可，我都唱了。明年也请多指教，你们就是这间屋子的暖气。',mood:'热牛奶冒泡的那种暖'},
+        {no:'NO.1230',date:'2026.12.30 🌧 小雨',title:'进货日与新杯子',body:'挑了新一季的杯子，选了一只奶白色的，像清晨的 Maison d’Aube。顺便囤了埃塞俄比亚的新豆子，下周杂谈回泡给大家喝。',mood:'雨天适合磨豆子'}
+      ],
+      videos:[
+        {id:'v1',uid:'seed',nick:'奶盖不加糖',title:'这段即兴钢琴真的可以循环一整晚',url:'https://www.bilibili.com/',note:'想听店长点评 2:10 的转调，太绝了。',t:now-3*H},
+        {id:'v2',uid:'seed',nick:'午后的可颂',title:'法式甜点店探店 vlog，感觉很配这间屋子',url:'https://www.bilibili.com/',note:'店长看看这家能不能进我们的下午茶清单～',t:now-20*H}
+      ],
+      whispers:[
+        {id:'w1',uid:'seed',nick:'常客·栗子',body:'谢谢店长跨年陪我们到凌晨，新的一年也请多多关照！',t:now-10*H,reply:{body:'谢谢栗子！新的一年，门口永远给你留着靠窗的位置 ☕',t:now-9*H}}
+      ],
+      mailbox:{open:false,title:'',desc:'',messages:[]},
+      recordings:[],   // {id,date:'YYYY-MM-DD',title,url,t}
+      captain:{month:'',title:'',note:'',items:[]}, // 当月舰长回馈，店长可随时编辑
+      orders:[],
+      threads:[
+        {id:'t1',cat:'live',nick:'奶盖不加糖',uid:'seed',title:'周五歌回的《夜曲》翻唱可以封神了',body:'安可部分一开嗓鸡皮疙瘩直接起来，耳机党警告，已经循环一整晚。',t:now-2*H,likes:34,liked:false,replies:[
+          {nick:'美式续命中',uid:'seed',body:'同感！第二段转音太绝了。',t:now-1.5*H},
+          {nick:'栗子蛋糕',uid:'seed',body:'求歌单！想提前预习点歌台。',t:now-1*H}
+        ]},
+        {id:'t2',cat:'chat',nick:'豆子成精了',uid:'seed',title:'大家今天喝的是什么咖啡？',body:'我先来：冰美式续到第三杯。评论区报上今日份咖啡因～',t:now-5*H,likes:21,liked:false,replies:[
+          {nick:'早八难民',uid:'seed',body:'抹茶拿铁，甜一点才能活着起床。',t:now-4*H}
+        ]},
+        {id:'t3',cat:'fanart',nick:'熬夜冠军',uid:'seed',title:'画了店长在吧台后拉花的插画，来看看！',body:'白昼形态坐在大理石吧台后，拉花是个歪掉的爱心，求轻拍～',t:now-8*H,likes:57,liked:false,replies:[
+          {nick:'店长',uid:'owner',badge:true,body:'画得比我本人还好看，已经挂进店里了！下次直播展示。',t:now-7*H}
+        ]},
+        {id:'t4',cat:'notice',nick:'店长',uid:'owner',badge:true,title:'Maison d’Aube 正式开门营业',body:'本周节目单已贴出，羽毛积分与点单同步上线。攒满 150 根羽毛，我现实中真的请你喝一杯。',t:now-26*H,likes:88,liked:false,replies:[]}
+      ]
+    };
+  }
+  function load(){
+    try{
+      var raw=localStorage.getItem(DATA_KEY);
+      if(!raw)return defaults();
+      var d=JSON.parse(raw),base=defaults();
+      // 浅合并顶层，保证新增字段存在
+      Object.keys(base).forEach(function(k){if(typeof d[k]==='undefined')d[k]=base[k];});
+      if(!d.profile||!d.profile.uid)d.profile={nick:'',uid:uid()};
+      if(!Array.isArray(d.accounts))d.accounts=[];
+      if(!d.guest||!d.guest.uid){
+        d.guest={nick:(d.profile.nick||''),uid:d.profile.uid,feathers:d.feathers||0,
+          lastCheckin:d.lastCheckin||'',dailyEarn:d.dailyEarn||0,dailyDate:d.dailyDate||todayStr(),
+          likedPosts:d.likedPosts||{},ledger:d.ledger||[]};
+      }
+      if(typeof d.currentAccount==='undefined')d.currentAccount=null;
+      return d;
+    }catch(e){return defaults();}
+  }
+  var S=load();
+  function save(){try{localStorage.setItem(DATA_KEY,JSON.stringify(S));}catch(e){toast('保存失败：浏览器存储不可用');}}
+
+  /* ---------- 当前账户与积分档案 ---------- */
+  function currentAccount(){
+    if(!S.currentAccount)return null;
+    for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].uid===S.currentAccount)return S.accounts[i];
+    return null;
+  }
+  // 返回当前活跃用户的「积分 / 身份档案」对象（登录账户或访客）
+  function U(){
+    var a=currentAccount();
+    if(a){
+      if(typeof a.feathers!=='number')a.feathers=0;
+      if(!a.ledger)a.ledger=[];
+      if(!a.likedPosts)a.likedPosts={};
+      if(!a.dailyDate)a.dailyDate=todayStr();
+      return a;
+    }
+    return S.guest;
+  }
+  function myUid(){return S.currentAccount||S.guest.uid;}
+  function myNick(){return (currentAccount()?currentAccount().nick:S.guest.nick)||'匿名常客';}
+  function myMemberNo(){var a=currentAccount();return a?('No.'+String(a.no).padStart(4,'0')):null;}
+  function maskPhone(p){return p?p.slice(0,3)+'****'+p.slice(7):'';}
+
+  /* ---------- 羽毛积分（跟随当前账户） ---------- */
+  function addFeather(n,reason,bypass){
+    var u=U();
+    if(u.dailyDate!==todayStr()){u.dailyDate=todayStr();u.dailyEarn=0;}
+    if(n>0&&!bypass&&u.dailyEarn>=10){toast('今日活跃积分已达上限，明天再来吧 🪶');return false;}
+    u.feathers+=n;
+    if(n>0&&!bypass)u.dailyEarn+=n;
+    u.ledger.unshift({t:Date.now(),delta:n,reason:reason});
+    if(u.ledger.length>80)u.ledger.length=80;
+    refreshFeatherUI();
+    return true;
+  }
+  function refreshFeatherUI(){
+    var u=U(),f=u.feathers||0;
+    document.getElementById('featherNum').textContent=f;
+    document.getElementById('navFeather').textContent=f;
+    document.getElementById('hsFeather').textContent=f;
+    document.getElementById('featherBar').style.width=Math.min(100,f/FEATHER_COST*100)+'%';
+    document.getElementById('featherHint').textContent=f>=FEATHER_COST
+      ?'已攒够！可以点单一杯店长现实请客的饮品啦 🎉'
+      :'距离兑换一杯饮品还差 '+(FEATHER_COST-f)+' 根';
+    var btn=document.getElementById('checkinBtn');
+    btn.disabled=(u.lastCheckin===todayStr());
+    btn.textContent=u.lastCheckin===todayStr()?'✓ 今日已签到':'🪶 每日签到 +1';
+    var led=document.getElementById('ledgerList');
+    led.innerHTML=u.ledger.length?u.ledger.slice(0,30).map(function(x){
+      return '<div class="ledger-row"><span>'+esc(x.reason)+' <span class="time">· '+timeAgo(x.t)+'</span></span><span class="'+(x.delta>0?'plus':'minus')+'">'+(x.delta>0?'+':'')+x.delta+' 🪶</span></div>';
+    }).join(''):'<div class="empty"><span class="sym">❧</span>还没有羽毛记录，先签到吧</div>';
+  }
+
+  /* ---------- 视图切换 ---------- */
+  var curView='home';
+  function go(view){
+    if(view==='settings'&&!S.managerMode){toast('请先从「店长入口」进入店长模式');return;}
+    curView=view;
+    var hm=document.getElementById('hallMask');
+    if(hm)hm.classList.remove('show');
+    document.querySelector('.stage-inner').classList.toggle('home-mode',view==='home');
+    document.body.classList.toggle('on-home',view==='home');
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id==='v-'+view);});
+    document.querySelectorAll('.nav-item[data-view]').forEach(function(n){n.classList.toggle('active',n.dataset.view===view);});
+    document.getElementById('stage').scrollTop=0;
+    renderView(view);
+  }
+  function renderView(v){
+    if(v==='home')renderHome();
+    if(v==='program')renderProgram();
+    if(v==='journal')renderJournal();
+    if(v==='about')renderAbout();
+    if(v==='forum')renderForum();
+    if(v==='videos')renderVideos();
+    if(v==='whispers')renderWhispers();
+    if(v==='feathers'){refreshFeatherUI();renderOrders();}
+    if(v==='mailbox')renderMailbox();
+    if(v==='recordings')renderCalendar();
+    if(v==='captain')renderCaptain();
+    if(v==='settings')renderSettings();
+  }
+  function renderHome(){
+    document.getElementById('hsToday').textContent=S.stats.today;
+    document.getElementById('hsTotal').textContent=S.stats.total.toLocaleString('zh-CN');
+    document.getElementById('hsFeather').textContent=U().feathers||0;
+    document.getElementById('hsMember').textContent=myMemberNo()||'未注册';
+  }
+  document.querySelectorAll('.nav-item[data-view]').forEach(function(n){
+    n.addEventListener('click',function(){go(n.dataset.view);});
+  });
+  document.querySelectorAll('[data-go]').forEach(function(c){
+    c.addEventListener('click',function(){go(c.dataset.go);});
+    if(c.getAttribute('role')==='button')c.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();go(c.dataset.go);}
+    });
+  });
+
+  /* ---------- 开播状态监测 ---------- */
+  var liveState={connected:false,on:false,title:'',online:0,roomid:1796122241};
+  function renderLive(){
+    var pill=document.getElementById('livePill'),txt=document.getElementById('livePillTxt');
+    var badge=document.getElementById('liveTitle'),badgeTxt=document.getElementById('liveBadgeTxt'),sub=document.getElementById('liveSub');
+    pill.classList.toggle('on',liveState.on);
+    badge.classList.toggle('on',liveState.on);
+    if(S.manualLive===true||S.manualLive===false){
+      liveState.on=(S.manualLive===true);
+      txt.textContent=liveState.on?'● 直播中（店长手动）':'未开播（店长手动）';
+      badgeTxt.textContent=liveState.on?'✦ 店长正在直播中':'店长今日暂未开播 · 点此进直播间';
+      badge.classList.toggle('on',liveState.on);
+      sub.textContent='当前为店长手动设定的状态 · 直播间 1796122241';
+    }else if(liveState.connected){
+      txt.textContent=liveState.on?'● 直播中':'○ 未开播';
+      badgeTxt.textContent=liveState.on?'✦ 直播中：'+(liveState.title||'白屿光-Alba 的直播间'):'店长今日暂未开播 · 点此进直播间';
+      badge.classList.toggle('on',liveState.on);
+      sub.textContent=liveState.on?('实时在线 '+liveState.online+' 人 · 每 45 秒刷新'):('直播间 1796122241 · 每 45 秒自动刷新状态');
+    }else{
+      txt.textContent='○ 状态同步受限';
+      badgeTxt.textContent='开播状态暂无法自动同步 · 点此进直播间确认';
+      sub.textContent='浏览器跨域限制导致，可点「去直播间确认」，或在店长设置中接入实时代理';
+    }
+  }
+  document.getElementById('liveTitle').addEventListener('click',function(){
+    window.open(BILI_LIVE,'_blank','noopener');
+  });
+  function pollLive(){
+    if(S.manualLive!==null){liveState.connected=false;renderLive();return;}
+    var endpoints=[];
+    if(S.proxyUrl&&S.proxyUrl.trim())endpoints.push(S.proxyUrl.trim());
+    endpoints.push(DIRECT_API);
+    var idx=0;
+    function tryNext(){
+      if(idx>=endpoints.length){liveState.connected=false;renderLive();return;}
+      var url=endpoints[idx++];
+      var ctrl=('AbortController' in window)?new AbortController():null;
+      var timer=ctrl?setTimeout(function(){ctrl.abort();},6000):null;
+      fetch(url,{signal:ctrl?ctrl.signal:undefined,cache:'no-store'})
+        .then(function(r){return r.json();})
+        .then(function(j){
+          if(timer)clearTimeout(timer);
+          if(j&&j.data&&typeof j.data.liveStatus!=='undefined'){
+            liveState.connected=true;
+            liveState.on=(j.data.liveStatus===1);
+            liveState.title=j.data.title||'';
+            liveState.online=j.data.online||0;
+            liveState.roomid=j.data.roomid||1796122241;
+            renderLive();
+          }else{tryNext();}
+        })
+        .catch(function(){if(timer)clearTimeout(timer);tryNext();});
+    }
+    tryNext();
+  }
+  document.getElementById('livePill').addEventListener('click',function(){
+    window.open(BILI_LIVE,'_blank','noopener');
+  });
+  renderLive();pollLive();setInterval(pollLive,45000);
+
+  /* ---------- 节目单（店长可编辑） ---------- */
+  function renderProgram(){
+    document.getElementById('addProgramBtn').classList.toggle('hidden',!S.managerMode);
+    var box=document.getElementById('programList');
+    box.innerHTML=S.program.length?S.program.map(function(p,i){
+      return '<div class="program-row">'
+        +'<div class="p-day"><div class="cn">'+esc(p.day)+'</div><div class="en">'+esc(p.en||'')+'</div></div>'
+        +'<div class="p-main"><div class="p-title">'+esc(p.title)+' <span class="chip">'+esc(p.tag||'直播')+'</span></div>'
+        +'<div class="p-sub">'+esc(p.sub||'')+'</div></div>'
+        +'<div class="p-time">'+esc(p.time)+'</div>'
+        +(S.managerMode?'<button class="edit-mini" data-pedit="'+i+'">改</button><button class="edit-mini del" data-pdel="'+i+'">删</button>':'')
+        +'</div>';
+    }).join(''):'<div class="empty"><span class="sym">❧</span>本周节目单还未更新</div>';
+  }
+  document.getElementById('programList').addEventListener('click',function(e){
+    if(!S.managerMode)return;
+    var ed=e.target.closest('[data-pedit]'),dl=e.target.closest('[data-pdel]');
+    if(ed){programModal(parseInt(ed.dataset.pedit,10));}
+    if(dl){S.program.splice(parseInt(dl.dataset.pdel,10),1);save();renderProgram();toast('已删除该场次');}
+  });
+  document.getElementById('addProgramBtn').addEventListener('click',function(){programModal(-1);});
+  function programModal(idx){
+    var p=idx>=0?S.program[idx]:{day:'周一',en:'MON',time:'20:00',title:'',sub:'',tag:'杂谈'};
+    openModal('<h3>'+(idx>=0?'编辑场次':'新增场次')+'</h3><div class="m-sub">店长可随时调整本周节目单</div>'
+      +'<form id="pmForm"><div class="form-row">'
+      +'<div class="field"><label>星期</label><input name="day" value="'+esc(p.day)+'" required></div>'
+      +'<div class="field"><label>英文缩写</label><input name="en" value="'+esc(p.en||'')+'"></div></div>'
+      +'<div class="form-row" style="margin-top:10px"><div class="field"><label>时间</label><input name="time" value="'+esc(p.time)+'" required></div>'
+      +'<div class="field"><label>标签</label><input name="tag" value="'+esc(p.tag||'')+'"></div></div>'
+      +'<div class="field" style="margin-top:10px"><label>标题 *</label><input name="title" value="'+esc(p.title)+'" required></div>'
+      +'<div class="field" style="margin-top:10px"><label>简介</label><textarea name="sub">'+esc(p.sub||'')+'</textarea></div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" type="submit">保存</button></div></form>');
+    document.getElementById('pmForm').addEventListener('submit',function(ev){
+      ev.preventDefault();var f=new FormData(ev.target);
+      var obj={day:f.get('day').trim(),en:f.get('en').trim(),time:f.get('time').trim(),tag:f.get('tag').trim(),title:f.get('title').trim(),sub:f.get('sub').trim()};
+      if(idx>=0)S.program[idx]=obj;else S.program.push(obj);
+      save();closeModal();renderProgram();toast('节目单已更新');
+    });
+  }
+
+  /* ---------- 店长日志（店长可编辑） ---------- */
+  function renderJournal(){
+    var g=document.getElementById('journalGrid');
+    g.innerHTML=S.journal.length?S.journal.map(function(j,i){
+      return '<article class="ticket"><div class="t-head"><span>'+esc(j.date)+'</span><span>'+esc(j.no||'')+'</span></div>'
+        +'<h3 class="t-title">'+esc(j.title)+'</h3><p class="t-body">'+esc(j.body)+'</p>'
+        +'<div class="t-foot"><span>'+esc(j.mood||'')+'</span>'
+        +(S.managerMode?'<span><button class="edit-mini" data-jedit="'+i+'">改</button> <button class="edit-mini del" data-jdel="'+i+'">删</button></span>':'<span>— 店长 手记</span>')
+        +'</div></article>';
+    }).join(''):'<div class="empty"><span class="sym">❧</span>店长还没有写下日志</div>';
+    document.getElementById('addJournalBtn').classList.toggle('hidden',!S.managerMode);
+  }
+  document.getElementById('addJournalBtn').addEventListener('click',function(){journalModal(-1);});
+  document.getElementById('journalGrid').addEventListener('click',function(e){
+    if(!S.managerMode)return;
+    var ed=e.target.closest('[data-jedit]'),dl=e.target.closest('[data-jdel]');
+    if(ed)journalModal(parseInt(ed.dataset.jedit,10));
+    if(dl){S.journal.splice(parseInt(dl.dataset.jdel,10),1);save();renderJournal();toast('已删除日志');}
+  });
+  function journalModal(idx){
+    var j=idx>=0?S.journal[idx]:{date:new Date().toLocaleDateString('zh-CN'),no:'NO.'+pad(new Date().getMonth()+1)+pad(new Date().getDate()),title:'',body:'',mood:''};
+    openModal('<h3>'+(idx>=0?'编辑日志':'写一篇店长日志')+'</h3><div class="m-sub">记录今天的日常，客人都能读到</div>'
+      +'<form id="jmForm"><div class="form-row"><div class="field"><label>日期 / 天气</label><input name="date" value="'+esc(j.date)+'" required></div>'
+      +'<div class="field"><label>小票编号</label><input name="no" value="'+esc(j.no||'')+'"></div></div>'
+      +'<div class="field" style="margin-top:10px"><label>标题 *</label><input name="title" value="'+esc(j.title)+'" required></div>'
+      +'<div class="field" style="margin-top:10px"><label>内容 *</label><textarea name="body" required>'+esc(j.body)+'</textarea></div>'
+      +'<div class="field" style="margin-top:10px"><label>今日心情</label><input name="mood" value="'+esc(j.mood||'')+'" placeholder="例：像刚拉花成功的拿铁"></div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" type="submit">保存日志</button></div></form>');
+    document.getElementById('jmForm').addEventListener('submit',function(ev){
+      ev.preventDefault();var f=new FormData(ev.target);
+      var obj={date:f.get('date').trim(),no:f.get('no').trim(),title:f.get('title').trim(),body:f.get('body').trim(),mood:f.get('mood').trim()};
+      if(idx>=0)S.journal[idx]=obj;else S.journal.unshift(obj);
+      save();closeModal();renderJournal();toast('店长日志已保存');
+    });
+  }
+
+  /* ---------- 关于店长 ---------- */
+  function renderAbout(){
+    document.getElementById('aboutCards').innerHTML=
+      '<div class="card" style="text-align:center;background:radial-gradient(ellipse at 50% 32%,rgba(201,168,106,.10),transparent 70%)"><img src="assets/manager-silver-alpha.png" alt="白昼形态店长透明底立绘" style="max-height:400px;object-fit:contain;filter:drop-shadow(0 0 20px rgba(206,176,118,.35)) drop-shadow(0 16px 30px rgba(0,0,0,.6))">'
+      +'<h3 class="card-title" style="justify-content:center;margin-top:8px">店长 · 白昼形态</h3>'
+      +'<div class="chip">班次 白天 · 招牌 热拿铁</div>'
+      +'<p class="muted" style="text-align:left;margin:12px 0 0">银发与残留着酒红内衬的白斗篷，总在吧台后把拉花做成一颗爱心（偶尔失手变成云朵）。负责早安问候、杂谈回与给新客人指路。</p></div>'
+      +'<div class="card" style="text-align:center;background:radial-gradient(ellipse at 50% 32%,rgba(201,168,106,.10),transparent 70%)"><img src="assets/manager-raven-alpha.png" alt="夜晚形态店长透明底立绘" style="max-height:400px;object-fit:contain;filter:drop-shadow(0 0 20px rgba(206,176,118,.35)) drop-shadow(0 16px 30px rgba(0,0,0,.6))">'
+      +'<h3 class="card-title" style="justify-content:center;margin-top:8px">店长 · 夜晚形态</h3>'
+      +'<div class="chip rose">班次 夜晚 · 招牌 夜间特调</div>'
+      +'<p class="muted" style="text-align:left;margin:12px 0 0">墨色长发与鎏金纹饰的黑斗篷，歌回主力；讲恐怖故事时语气平静得像在念菜单，却总记得每一位常客的名字。</p></div>';
+  }
+
+  /* ---------- 客人论坛 ---------- */
+  var forumCat='all',forumOpen=null;
+  // 媒体暂存（发帖 / 回帖）
+  var pendingThread={imgs:[],videos:[]},pendingReply={imgs:[],videos:[]};
+  function compressImg(file,cb){
+    var rd=new FileReader();
+    rd.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var max=900,s=Math.min(1,max/Math.max(im.width,im.height));
+        var c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        cb(c.toDataURL('image/jpeg',0.72));
+      };
+      im.src=rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+  function bindUploads(pick, formPrefix){
+    var imgIn=document.getElementById(formPrefix+'-img'),vidIn=document.getElementById(formPrefix+'-vid');
+    if(imgIn)imgIn.addEventListener('change',function(){
+      var files=[].slice.call(imgIn.files||[]);
+      if(pick.imgs.length+files.length>6){toast('一条最多放 6 张照片');imgIn.value='';return;}
+      var left=files.length;
+      files.forEach(function(f){
+        if(!/^image\//.test(f.type)){if(--left===0)imgIn.value='';return;}
+        compressImg(f,function(data){
+          pick.imgs.push(data);renderPending(pick,formPrefix);
+          if(--left===0)imgIn.value='';
+        });
+      });
+    });
+    if(vidIn)vidIn.addEventListener('change',function(){
+      var f=vidIn.files&&vidIn.files[0];if(!f)return;
+      if(!/^video\//.test(f.type)){toast('请选择视频文件');return;}
+      if(f.size>3*1024*1024){toast('视频请控制在 3MB 以内（纯浏览器本地存储）');vidIn.value='';return;}
+      if(pick.videos.length>=2){toast('一条最多放 2 个视频');vidIn.value='';return;}
+      var rd=new FileReader();
+      rd.onload=function(){pick.videos.push({src:rd.result,name:f.name});renderPending(pick,formPrefix);vidIn.value='';};
+      rd.readAsDataURL(f);
+    });
+  }
+  function renderPending(pick,formPrefix){
+    var box=document.getElementById(formPrefix+'-pending');if(!box)return;
+    var h='';
+    pick.imgs.forEach(function(d,i){h+='<div class="mp"><img src="'+d+'" alt="待发布照片"><button class="mp-del" data-rmimg="'+i+'" type="button">×</button></div>';});
+    pick.videos.forEach(function(v,i){h+='<div class="mp"><video src="'+v.src+'" muted></video><button class="mp-del" data-rmvid="'+i+'" type="button">×</button></div>';});
+    box.innerHTML=h;
+    box.querySelectorAll('[data-rmimg]').forEach(function(b){b.addEventListener('click',function(){pick.imgs.splice(parseInt(b.dataset.rmimg,10),1);renderPending(pick,formPrefix);});});
+    box.querySelectorAll('[data-rmvid]').forEach(function(b){b.addEventListener('click',function(){pick.videos.splice(parseInt(b.dataset.rmvid,10),1);renderPending(pick,formPrefix);});});
+  }
+  function mediaHTML(item){
+    var h='';
+    if(item.imgs&&item.imgs.length){
+      h+='<div class="media-grid">'+item.imgs.map(function(d){return '<img src="'+d+'" alt="论坛照片" data-zoom>';}).join('')+'</div>';
+    }
+    if(item.videos&&item.videos.length){
+      h+='<div class="media-grid">'+item.videos.map(function(v){return '<video src="'+v.src+'" controls preload="metadata"></video>';}).join('')+'</div>';
+    }
+    return h;
+  }
+  function canDel(uid){return S.managerMode||uid===myUid();}
+  function renderForumTabs(){
+    var box=document.getElementById('forumTabs');
+    box.innerHTML=[['all','全部']].concat(Object.keys(CATS).map(function(k){return [k,CATS[k].n];})).map(function(c){
+      return '<button class="btn btn-sm '+(forumCat===c[0]?'btn-solid':'btn-ghost')+'" data-fcat="'+c[0]+'">'+c[1]+'</button>';
+    }).join('');
+  }
+  function renderForum(){
+    renderForumTabs();
+    var list=document.getElementById('forumList'),detail=document.getElementById('forumDetail');
+    if(forumOpen){renderForumDetail(forumOpen);list.classList.add('hidden');detail.classList.remove('hidden');return;}
+    list.classList.remove('hidden');detail.classList.add('hidden');
+    var items=S.threads.filter(function(t){return forumCat==='all'||t.cat===forumCat;})
+      .sort(function(a,b){return lastActive(b)-lastActive(a);});
+    list.innerHTML=items.length?items.map(function(t){
+      var c=CATS[t.cat]||CATS.chat;
+      return '<article class="item-card" data-tid="'+t.id+'">'
+        +'<div class="item-top"><span class="avatar-sm" style="background:'+avatarBg(t.nick)+'">☕</span>'
+        +'<strong style="color:var(--ink)">'+esc(t.nick)+'</strong>'
+        +(t.badge?'<span class="chip rose">店长</span>':'')
+        +'<span class="chip" style="background:'+c.c+';color:#fff;border-color:'+c.c+'">'+c.n+'</span>'
+        +'<span class="time">'+timeAgo(t.t)+'</span>'
+        +(canDel(t.uid)?'<button class="del-btn" style="margin-left:auto" data-fdel="'+t.id+'" title="删除整帖">删帖</button>':'')
+        +'</div>'
+        +'<div class="item-title"><button class="edit-mini" data-fopen="'+t.id+'" style="all:unset;cursor:pointer;font-family:var(--serif);font-size:17px;font-weight:700">'+esc(t.title)+'</button></div>'
+        +'<p class="item-body">'+esc(t.body)+'</p>'+mediaHTML(t)
+        +'<div class="item-actions">'
+        +'<button class="btn btn-sm '+(t.liked?'btn-solid':'btn-ghost')+'" data-flike="'+t.id+'">☕ 请喝一杯 × '+t.likes+'</button>'
+        +'<button class="btn btn-sm btn-ghost" data-fopen="'+t.id+'">回帖 · '+t.replies.length+'</button></div></article>';
+    }).join(''):'<div class="empty"><span class="sym">❧</span>这一桌还空着，来开个话题吧</div>';
+  }
+  function lastActive(th){var m=th.t;th.replies.forEach(function(r){if(r.t>m)m=r.t;});return m;}
+  function findThread(id){for(var i=0;i<S.threads.length;i++)if(S.threads[i].id===id)return S.threads[i];return null;}
+  function renderForumDetail(id){
+    var t=findThread(id);if(!t)return;
+    var c=CATS[t.cat]||CATS.chat;
+    var h='<button class="btn btn-sm btn-ghost" id="fBack" type="button">← 返回论坛</button>'
+      +'<div class="item-card" style="margin-top:12px">'
+      +'<div class="item-top"><span class="avatar-sm" style="background:'+avatarBg(t.nick)+'">☕</span><strong style="color:var(--ink)">'+esc(t.nick)+'</strong>'
+      +(t.badge?'<span class="chip rose">店长</span>':'')+'<span class="chip" style="background:'+c.c+';color:#fff;border-color:'+c.c+'">'+c.n+'</span><span class="time">'+timeAgo(t.t)+'</span>'
+      +(canDel(t.uid)?'<button class="del-btn" style="margin-left:auto" data-fdel="'+t.id+'">删帖</button>':'')
+      +'</div>'
+      +'<div class="item-title">'+esc(t.title)+'</div><p class="item-body">'+esc(t.body)+'</p>'+mediaHTML(t)
+      +'<div class="item-actions"><button class="btn btn-sm '+(t.liked?'btn-solid':'btn-ghost')+'" data-flike="'+t.id+'">☕ 请喝一杯 × '+t.likes+'</button></div></div>'
+      +'<div style="font-family:var(--serif);font-size:17px;font-weight:700;margin:18px 0 10px">同桌留言 · '+t.replies.length+'</div>'
+      +'<div class="item-list">';
+    if(t.replies.length){
+      t.replies.forEach(function(r,ri){
+        var mayDel=canDel(r.uid); // 仅该评论的发帖本人或店长
+        h+='<div class="item-card"><div class="item-top"><strong style="color:var(--ink)">'+esc(r.nick)+'</strong>'
+          +(r.badge?'<span class="chip rose">店长</span>':'')+'<span class="time">'+timeAgo(r.t)+'</span>'
+          +(mayDel?'<button class="del-btn" style="margin-left:auto" data-rdel="'+ri+'" title="删除这条评论">删除评论</button>':'')
+          +'</div><p class="item-body" style="margin-top:6px">'+esc(r.body)+'</p>'+mediaHTML(r)+'</div>';
+      });
+    }else{h+='<div class="empty"><span class="sym">❧</span>还没有回帖</div>';}
+    h+='</div><form id="fReplyForm" style="margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper2)">'
+      +'<div class="field"><label>回帖内容 *</label><textarea id="frBody" maxlength="800" placeholder="和同桌的客人碰个杯～（也可只发照片/视频）"></textarea></div>'
+      +'<div class="up-row"><label class="up-btn">📷 照片<input id="fr-img" type="file" accept="image/*" multiple></label>'
+      +'<label class="up-btn">🎬 视频<input id="fr-vid" type="file" accept="video/*"></label></div>'
+      +'<div class="media-pending" id="fr-pending"></div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-solid" type="submit">发布回帖 +1 🪶</button></div></form>';
+    document.getElementById('forumDetail').innerHTML=h;
+    bindUploads(pendingReply,'fr');
+    renderPending(pendingReply,'fr');
+    document.getElementById('fBack').addEventListener('click',function(){forumOpen=null;renderForum();});
+    document.getElementById('fReplyForm').addEventListener('submit',function(ev){
+      ev.preventDefault();var body=document.getElementById('frBody').value.trim();
+      if(!body&&!pendingReply.imgs.length&&!pendingReply.videos.length){toast('写点内容或加张照片吧～');return;}
+      t.replies.push({nick:S.managerMode?'店长':myNick(),uid:S.managerMode?'owner':myUid(),no:S.managerMode?'':myMemberNo(),
+        badge:S.managerMode,body:body,imgs:pendingReply.imgs.slice(),videos:pendingReply.videos.slice(),t:Date.now()});
+      pendingReply={imgs:[],videos:[]};
+      save();addFeather(1,'论坛回帖');renderForumDetail(id);renderForum();toast('回帖成功，+1 🪶');
+    });
+  }
+  bindUploads(pendingThread,'f');
+  document.getElementById('forumTabs').addEventListener('click',function(e){
+    var b=e.target.closest('[data-fcat]');if(!b)return;forumCat=b.dataset.fcat;forumOpen=null;renderForum();
+  });
+  document.getElementById('newThreadBtn').addEventListener('click',function(){
+    var f=document.getElementById('threadForm');f.classList.toggle('hidden');
+    if(!f.classList.contains('hidden')){document.getElementById('f-nick').value=currentAccount()?currentAccount().nick:S.guest.nick;document.getElementById('f-title').focus();}
+  });
+  document.getElementById('cancelThreadBtn').addEventListener('click',function(){document.getElementById('threadForm').classList.add('hidden');});
+  document.getElementById('threadForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var nick=document.getElementById('f-nick').value.trim()||myNick();
+    U().nick=nick;
+    var body=document.getElementById('f-body').value.trim();
+    if(!body&&!pendingThread.imgs.length&&!pendingThread.videos.length){toast('写点内容或加张照片吧～');return;}
+    S.threads.unshift({id:'t'+Date.now(),cat:document.getElementById('f-cat').value,nick:nick,uid:myUid(),no:myMemberNo(),
+      title:document.getElementById('f-title').value.trim(),body:body,imgs:pendingThread.imgs.slice(),videos:pendingThread.videos.slice(),
+      t:Date.now(),likes:0,liked:false,replies:[]});
+    pendingThread={imgs:[],videos:[]};
+    save();
+    e.target.reset();
+    document.getElementById('f-pending').innerHTML='';
+    e.target.classList.add('hidden');
+    addFeather(1,'论坛发帖');forumOpen=null;forumCat='all';renderForum();toast('发布成功，+1 🪶');
+  });
+  function handleForumClick(e){
+    // 图片放大预览
+    var zoom=e.target.closest('[data-zoom]');
+    if(zoom){openModal('<img class="lightbox-img" src="'+zoom.src+'" alt="照片大图">');return;}
+    var del=e.target.closest('[data-fdel]');
+    if(del){
+      var dt=findThread(del.dataset.fdel);if(!dt||!canDel(dt.uid)){toast('只有发帖本人或店长可以删除');return;}
+      openModal('<h3>删除整帖？</h3><div class="m-sub">「'+esc(dt.title)+'」及其全部回帖将被删除，不可恢复。</div>'
+        +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" id="confirmDelThread">确认删除</button></div>');
+      document.getElementById('confirmDelThread').addEventListener('click',function(){
+        for(var i=0;i<S.threads.length;i++)if(S.threads[i].id===dt.id){S.threads.splice(i,1);break;}
+        save();closeModal();forumOpen=null;renderForum();toast('帖子已删除');
+      });
+      return;
+    }
+    var rdel=e.target.closest('[data-rdel]');
+    if(rdel){
+      var rt=findThread(forumOpen);if(!rt)return;
+      var ri=parseInt(rdel.dataset.rdel,10),r=rt.replies[ri];
+      if(!r||!canDel(r.uid)){toast('只有发帖本人或店长可以删除');return;}
+      rt.replies.splice(ri,1);save();renderForumDetail(rt.id);renderForum();toast('评论已删除');return;
+    }
+    var like=e.target.closest('[data-flike]'),open=e.target.closest('[data-fopen]');
+    if(like){
+      var t=findThread(like.dataset.flike);if(!t)return;
+      if(t.liked){t.liked=false;t.likes=Math.max(0,t.likes-1);}
+      else{t.liked=true;t.likes++;addFeather(1,'论坛互动「请喝一杯」');}
+      save();if(forumOpen===t.id)renderForumDetail(t.id);renderForum();return;
+    }
+    if(open){forumOpen=open.dataset.fopen;renderForum();}
+  }
+  document.getElementById('forumList').addEventListener('click',handleForumClick);
+  document.getElementById('forumDetail').addEventListener('click',handleForumClick);
+
+  /* ---------- 视频鉴赏 ---------- */
+  function renderVideos(){
+    var box=document.getElementById('videoList');
+    document.getElementById('videoCount').textContent=S.videos.length;
+    box.innerHTML=S.videos.length?S.videos.map(function(v,i){
+      var safeUrl=/^https?:\/\//i.test(v.url)?v.url:'#';
+      return '<article class="item-card">'
+        +'<div class="item-top"><strong style="color:var(--ink)">'+esc(v.nick)+'</strong><span class="time">'+timeAgo(v.t)+'</span><span class="chip">待鉴赏</span>'
+        +(S.managerMode?'<button class="edit-mini del" style="margin-left:auto" data-vdel="'+i+'">删除</button>':'')+'</div>'
+        +'<div class="item-title">'+esc(v.title)+'</div>'
+        +'<div class="video-thumb">▷</div>'
+        +'<div class="url-line"><a href="'+esc(safeUrl)+'" target="_blank" rel="noopener">'+esc(v.url)+' ↗</a></div>'
+        +(v.note?'<p class="item-body" style="margin-top:8px">推荐语：'+esc(v.note)+'</p>':'')
+        +'</article>';
+    }).join(''):'<div class="empty"><span class="sym">▷</span>还没有投递的视频，来分享一个吧</div>';
+  }
+  document.getElementById('videoForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var nick=document.getElementById('v-nick').value.trim()||myNick();U().nick=nick;
+    var url=document.getElementById('v-url').value.trim();
+    if(!/^https?:\/\//i.test(url)){toast('请填写以 http:// 或 https:// 开头的有效链接');return;}
+    S.videos.unshift({id:'v'+Date.now(),uid:myUid(),no:myMemberNo(),nick:nick,
+      title:document.getElementById('v-title').value.trim(),url:url,
+      note:document.getElementById('v-note').value.trim(),t:Date.now()});
+    save();e.target.reset();addFeather(1,'投递鉴赏视频');renderVideos();toast('已投递给店长鉴赏，+1 🪶');
+  });
+  document.getElementById('videoList').addEventListener('click',function(e){
+    var d=e.target.closest('[data-vdel]');if(!d||!S.managerMode)return;
+    S.videos.splice(parseInt(d.dataset.vdel,10),1);save();renderVideos();toast('已删除');
+  });
+
+  /* ---------- 悄悄话（私密，仅本人与店长可见回复） ---------- */
+  function renderWhispers(){
+    var isOwner=S.managerMode;
+    document.getElementById('whisperFormCard').classList.toggle('hidden',isOwner);
+    document.getElementById('privacyNote').innerHTML=isOwner
+      ?'✦ 店长视图：可查看全部客人的信笺并回复。你的回信只会被对应客人本人看到，其他客人无法查看。'
+      :'✦ 隐私说明：这里只显示「你」投递过的信笺与店长给你的回信，其他客人的内容不会出现在你的视野。当前为本地演示级隔离，正式多人使用需服务端鉴权。';
+    document.getElementById('whisperListFr').textContent=isOwner?'Toutes les lettres':'Mes lettres';
+    document.getElementById('whisperListTitle').textContent=isOwner?'全部信笺（店长）':'我的信笺';
+    var items=isOwner?S.whispers.slice().sort(function(a,b){return b.t-a.t;}):S.whispers.filter(function(w){return w.uid===myUid();}).sort(function(a,b){return b.t-a.t;});
+    var box=document.getElementById('whisperList');
+    box.innerHTML=items.length?items.map(function(w){
+      var replyHTML=w.reply?('<div class="reply-box"><div class="who">✦ 店长的回信 · '+timeAgo(w.reply.t)+'</div>'+esc(w.reply.body)+'</div>')
+        :'<div class="time" style="margin-top:8px">店长尚未回信，请稍候…</div>';
+      return '<article class="item-card" data-wid="'+w.id+'">'
+        +'<div class="item-top"><strong style="color:var(--ink)">'+esc(w.nick)+'</strong><span class="time">'+timeAgo(w.t)+'</span>'
+        +(isOwner?'<span class="chip rose">'+esc(w.no||w.uid)+'</span>':'')+'</div>'
+        +'<p class="item-body" style="margin-top:6px">'+esc(w.body)+'</p>'+replyHTML
+        +(isOwner?'<div class="item-actions"><button class="btn btn-sm btn-solid" data-wreply="'+w.id+'">'+(w.reply?'修改回信':'回复这位客人')+'</button></div>':'')
+        +'</article>';
+    }).join(''):'<div class="empty"><span class="sym">✉</span>'+(isOwner?'还没有客人投递悄悄话':'你还没有给店长写过悄悄话，写一句吧')+'</div>';
+    renderOwnerWhispers();
+  }
+  document.getElementById('whisperForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var nick=document.getElementById('w-nick').value.trim()||myNick();U().nick=nick;
+    var body=document.getElementById('w-body').value.trim();if(!body)return;
+    S.whispers.unshift({id:'w'+Date.now(),uid:myUid(),no:myMemberNo(),nick:nick,body:body,t:Date.now(),reply:null});
+    save();e.target.reset();addFeather(1,'写悄悄话');renderWhispers();toast('信笺已悄悄递给店长，+1 🪶');
+  });
+  function renderOwnerWhispers(){
+    var box=document.getElementById('ownerWhisperList');if(!box)return;
+    box.innerHTML=S.whispers.length?S.whispers.slice().sort(function(a,b){return b.t-a.t;}).map(function(w){
+      return '<div class="item-card"><div class="item-top"><strong>'+esc(w.nick)+'</strong><span class="chip '+(w.no?'rose':'')+'">'+esc(w.no||w.uid)+'</span><span class="time">'+timeAgo(w.t)+'</span></div>'
+        +'<p class="item-body" style="margin:6px 0">'+esc(w.body)+'</p>'
+        +(w.reply?'<div class="reply-box"><div class="who">已回复</div>'+esc(w.reply.body)+'</div>':'')
+        +'<div class="item-actions"><button class="btn btn-sm btn-solid" data-wreply="'+w.id+'">'+(w.reply?'修改回信':'回复')+'</button></div></div>';
+    }).join(''):'<div class="empty"><span class="sym">✉</span>暂无悄悄话</div>';
+  }
+  function replyWhisper(id){
+    var w=null;for(var i=0;i<S.whispers.length;i++)if(S.whispers[i].id===id)w=S.whispers[i];
+    if(!w)return;
+    openModal('<h3>回复 '+esc(w.nick)+'</h3><div class="m-sub">这条回信只有该客人本人可见</div>'
+      +'<div class="item-card" style="margin-bottom:14px"><p class="item-body">'+esc(w.body)+'</p></div>'
+      +'<form id="wrForm"><div class="field"><label>你的回信 *</label><textarea name="reply" required>'+esc(w.reply?w.reply.body:'')+'</textarea></div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" type="submit">发送回信</button></div></form>');
+    document.getElementById('wrForm').addEventListener('submit',function(ev){
+      ev.preventDefault();var v=new FormData(ev.target).get('reply').trim();if(!v)return;
+      w.reply={body:v,t:Date.now()};save();closeModal();renderWhispers();toast('回信已送达，仅该客人可见');
+    });
+  }
+  document.getElementById('whisperList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-wreply]');if(b&&S.managerMode)replyWhisper(b.dataset.wreply);
+  });
+  document.getElementById('ownerWhisperList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-wreply]');if(b)replyWhisper(b.dataset.wreply);
+  });
+
+  /* ---------- 羽毛兑换点单 ---------- */
+  var selectedDrink=DRINKS[0].id;
+  function renderDrinks(){
+    document.getElementById('drinksPicker').innerHTML=DRINKS.map(function(d){
+      return '<div class="drink-opt '+(selectedDrink===d.id?'sel':'')+'" data-drink="'+d.id+'"><div class="d-e">'+d.e+'</div><div class="d-n">'+d.n+'</div></div>';
+    }).join('');
+  }
+  document.getElementById('drinksPicker').addEventListener('click',function(e){
+    var o=e.target.closest('[data-drink]');if(!o)return;selectedDrink=o.dataset.drink;renderDrinks();
+  });
+  document.getElementById('orderSubmit').disabled=false;
+  document.getElementById('orderForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var u=U();
+    if((u.feathers||0)<FEATHER_COST){toast('羽毛还不够哦，还差 '+(FEATHER_COST-(u.feathers||0))+' 根 🪶');return;}
+    var d=null;DRINKS.forEach(function(x){if(x.id===selectedDrink)d=x;});
+    u.feathers-=FEATHER_COST;
+    u.ledger.unshift({t:Date.now(),delta:-FEATHER_COST,reason:'点单 '+d.n+'（店长现实请客）'});
+    S.orders.unshift({id:'o'+Date.now(),uid:myUid(),no:myMemberNo(),nick:myNick(),drink:d.e+' '+d.n,
+      note:document.getElementById('o-note').value.trim(),t:Date.now(),done:false});
+    save();document.getElementById('o-note').value='';refreshFeatherUI();renderOrders();toast('点单成功！店长现实中真的会请你喝这杯 ☕');
+  });
+  function renderOrders(){
+    var mine=S.orders.filter(function(o){return o.uid===myUid();});
+    var box=document.getElementById('myOrders');
+    box.innerHTML='<div style="font-family:var(--serif);font-size:17px;font-weight:700;margin-bottom:10px">我的点单记录</div>'
+      +(mine.length?mine.map(function(o){
+        return '<div class="item-card" style="margin-bottom:8px"><div class="item-top"><strong>'+esc(o.drink)+'</strong><span class="chip '+(o.done?'sage':'rose')+'">'+(o.done?'✓ 已兑现':'排队中')+'</span><span class="time">'+timeAgo(o.t)+'</span></div>'
+          +(o.note?'<p class="item-body" style="margin-top:4px">备注：'+esc(o.note)+'</p>':'')+'</div>';
+      }).join(''):'<div class="empty" style="padding:18px"><span class="sym">☕</span>还没有点过饮品</div>');
+    var ob=document.getElementById('ownerOrderList');
+    if(ob)ob.innerHTML=S.orders.length?S.orders.slice().sort(function(a,b){return b.t-a.t;}).map(function(o,i){
+      return '<div class="item-card"><div class="item-top"><strong>'+esc(o.nick)+'</strong><span class="chip '+(o.no?'rose':'')+'">'+esc(o.no||o.uid)+'</span>'
+        +'<span class="time">'+timeAgo(o.t)+'</span><span class="chip '+(o.done?'sage':'rose')+'">'+(o.done?'已兑现':'待兑现')+'</span></div>'
+        +'<p class="item-body" style="margin:6px 0">点单：'+esc(o.drink)+(o.note?' · 备注：'+esc(o.note):'')+'</p>'
+        +'<div class="item-actions"><button class="btn btn-sm '+(o.done?'btn-ghost':'btn-solid')+'" data-odone="'+o.id+'">'+(o.done?'撤销已兑现':'✓ 标记已请客')+'</button></div></div>';
+    }).join(''):'<div class="empty"><span class="sym">☕</span>暂无点单</div>';
+  }
+  document.getElementById('ownerOrderList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-odone]');if(!b)return;
+    for(var i=0;i<S.orders.length;i++)if(S.orders[i].id===b.dataset.odone)S.orders[i].done=!S.orders[i].done;
+    save();renderOrders();toast('已更新点单状态');
+  });
+
+  /* ---------- 留言箱（店长开启 + 主题标题） ---------- */
+  function renderMailbox(){
+    var box=document.getElementById('mailboxArea'),m=S.mailbox;
+    if(!m.open){
+      box.innerHTML='<div class="locked"><div class="sym">✉</div><h3>留言箱暂未开启</h3>'
+        +'<p>这里只在特殊直播活动期间由店长开启，用于直播时当场拆阅客人的留言。请留意店长公告～</p></div>';
+      return;
+    }
+    var mine=m.messages.filter(function(x){return x.uid===myUid();});
+    function flipCards(list){
+      if(!list.length)return '<div class="empty"><span class="sym">✦</span>还没有翻牌留言</div>';
+      return '<div class="flip-grid">'+list.slice().reverse().map(function(x,i){
+        return '<div class="flip-card" data-flip><div class="flip-inner">'
+          +'<div class="flip-face flip-back"><div class="fb-emblem">✦</div><div class="fb-t">Maison d’Aube</div><div class="fb-h">点击翻开查看</div></div>'
+          +'<div class="flip-face flip-front"><div class="ff-nick">'+esc(x.nick)+(x.no?' <span class="chip">'+esc(x.no)+'</span>':'')+'</div>'
+          +'<p class="ff-body">'+esc(x.body)+'</p><div class="ff-time">'+timeAgo(x.t)+'</div></div>'
+          +'</div></div>';
+      }).join('')+'</div>';
+    }
+    box.innerHTML='<div class="card" style="border-color:var(--gold-l);background:linear-gradient(135deg,var(--paper),var(--gold-p))">'
+      +'<span class="chip rose">✦ 店长已开启</span>'
+      +'<h2 style="font-family:var(--serif);font-size:26px;margin:10px 0 4px">'+esc(m.title||'特殊活动留言箱')+'</h2>'
+      +(m.desc?'<p class="muted" style="margin:0 0 12px">'+esc(m.desc)+'</p>':'')
+      +'<form id="mailForm"><div class="form-row"><div class="field"><label>称呼</label><input id="m-nick" maxlength="20" placeholder="匿名常客"></div>'
+      +'<div class="field"><label>留言 *</label><input id="m-body" maxlength="300" required placeholder="写一句想让店长直播时看到的话"></div></div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-solid" type="submit">投入留言箱</button></div></form></div>'
+      +'<div class="card"><h3 class="card-title"><span class="fr">Cartes à retourner</span> 翻牌查看 · 我的留言</h3>'
+      +flipCards(mine)+'</div>'
+      +(S.managerMode?'<div class="card"><h3 class="card-title"><span class="fr">Ouvrir</span> 本次全部翻牌（店长）</h3>'+flipCards(m.messages)+'</div>':'');
+    box.querySelectorAll('[data-flip]').forEach(function(c){
+      c.addEventListener('click',function(){c.classList.toggle('flipped');});
+    });
+    document.getElementById('mailForm').addEventListener('submit',function(ev){
+      ev.preventDefault();var nick=document.getElementById('m-nick').value.trim()||myNick();U().nick=nick;
+      var body=document.getElementById('m-body').value.trim();if(!body)return;
+      m.messages.push({uid:myUid(),no:myMemberNo(),nick:nick,body:body,t:Date.now()});
+      save();renderMailbox();toast('留言已投入留言箱 ✉');
+    });
+  }
+
+  /* ---------- 录播日历 ---------- */
+  var calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+  var DOW=['日','一','二','三','四','五','六'];
+  function pad2(n){return String(n).padStart(2,'0');}
+  function renderCalendar(){
+    var y=calYear,m=calMonth;
+    document.getElementById('calMonthTxt').textContent=y+' 年 '+(m+1)+' 月';
+    document.getElementById('calMonthFr').textContent=String(m+1).padStart(2,'0')+'/'+y;
+    document.getElementById('addRecBtn').classList.toggle('hidden',!S.managerMode);
+    var byDate={};
+    S.recordings.forEach(function(r){byDate[r.date]=r;});
+    var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+    var today=todayStr();
+    var h='';
+    DOW.forEach(function(d){h+='<div class="cal-dow">周'+d+'</div>';});
+    for(var i=0;i<first;i++)h+='<div class="cal-cell empty"></div>';
+    for(var d=1;d<=days;d++){
+      var key=y+'-'+pad2(m+1)+'-'+pad2(d);
+      var rec=byDate[key];
+      var cls='cal-cell'+(key===today?' today':'')+(rec?' has-rec':'');
+      h+='<div class="'+cls+'"'+(rec?' data-rec="'+esc(rec.id)+'" title="'+esc(rec.title)+'（点击跳转）"':'')+'>'
+        +'<span>'+d+'</span>'+(rec?'<span class="rec-dot"></span><span class="rec-num">录播</span>':'')+'</div>';
+    }
+    document.getElementById('calGrid').innerHTML=h;
+    document.getElementById('calGrid').querySelectorAll('[data-rec]').forEach(function(cell){
+      cell.addEventListener('click',function(){
+        var r=null;S.recordings.forEach(function(x){if(x.id===cell.dataset.rec)r=x;});
+        if(!r)return;
+        if(r.url&&/^https?:\/\//i.test(r.url)){window.open(r.url,'_blank','noopener');}
+        else{toast('这条录播的链接还在补充中～');}
+      });
+    });
+    // 本月列表
+    var list=S.recordings.filter(function(r){return r.date.indexOf(y+'-'+pad2(m+1))===0;})
+      .sort(function(a,b){return a.date<b.date?1:-1;});
+    document.getElementById('recList').innerHTML=list.length?list.map(function(r){
+      var safe=/^https?:\/\//i.test(r.url)?r.url:'';
+      return '<div class="item-card"><div class="item-top"><span class="chip">'+esc(r.date)+'</span>'
+        +(S.managerMode?'<button class="edit-mini del" style="margin-left:auto" data-recdel="'+r.id+'">删</button>':'')+'</div>'
+        +'<div class="item-title">'+esc(r.title)+'</div>'
+        +(safe?'<div class="url-line"><a href="'+esc(safe)+'" target="_blank" rel="noopener">'+esc(safe)+' ↗</a></div>'
+              :'<p class="time" style="margin:0">链接待补充</p>')
+        +'</div>';
+    }).join(''):'<div class="empty"><span class="sym">▦</span>本月暂无录播投稿，待店长陆续补充</div>';
+  }
+  document.getElementById('calPrev').addEventListener('click',function(){
+    calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();
+  });
+  document.getElementById('calNext').addEventListener('click',function(){
+    calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();
+  });
+  document.getElementById('addRecBtn').addEventListener('click',function(){recModal(-1);});
+  function recModal(idx){
+    var r=idx>=0?S.recordings[idx]:{date:calYear+'-'+pad2(calMonth+1)+'-'+pad2(new Date().getDate()),title:'',url:''};
+    openModal('<h3>'+(idx>=0?'编辑录播':'补充一条录播')+'</h3><div class="m-sub">可在日历上对应日期点击跳转；链接留空则显示「待补充」</div>'
+      +'<form id="recForm"><div class="field"><label>日期 *</label><input name="date" type="date" value="'+esc(r.date)+'" required></div>'
+      +'<div class="field" style="margin-top:10px"><label>录播标题 *</label><input name="title" value="'+esc(r.title)+'" required placeholder="例：元旦杂谈回 · 感谢祭"></div>'
+      +'<div class="field" style="margin-top:10px"><label>录播链接（选填，后续可补）</label><input name="url" type="url" value="'+esc(r.url||'')+'" placeholder="https://www.bilibili.com/video/..."></div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" type="submit">保存</button></div></form>');
+    document.getElementById('recForm').addEventListener('submit',function(ev){
+      ev.preventDefault();var f=new FormData(ev.target);
+      var obj={date:f.get('date'),title:f.get('title').trim(),url:f.get('url').trim()};
+      if(idx>=0)S.recordings[idx]=obj;else S.recordings.push(Object.assign({id:'r'+Date.now()},obj));
+      save();closeModal();renderCalendar();toast('录播已保存');
+    });
+  }
+  document.getElementById('recList').addEventListener('click',function(e){
+    if(!S.managerMode)return;
+    var d=e.target.closest('[data-recdel]');if(!d)return;
+    for(var i=0;i<S.recordings.length;i++)if(S.recordings[i].id===d.dataset.recdel){S.recordings.splice(i,1);break;}
+    save();renderCalendar();toast('已删除该录播');
+  });
+
+  /* ---------- 当月舰长回馈（店长可编辑） ---------- */
+  function renderCaptain(){
+    var box=document.getElementById('captainArea'),c=S.captain||{month:'',title:'',note:'',items:[]};
+    var monthLabel=c.month||('即将公布 · '+new Date().getFullYear()+' 年 '+(new Date().getMonth()+1)+' 月');
+    var h='<div class="captain-hero"><div class="ch-eyebrow">Remerciements · 致舰长</div>'
+      +'<h2>'+esc(c.title||'当月舰长回馈')+'</h2>'
+      +'<div class="time">'+esc(monthLabel)+'</div>'
+      +(c.note?'<p class="muted" style="max-width:52ch;margin:12px auto 0">'+esc(c.note)+'</p>'
+              :'<p class="muted" style="max-width:52ch;margin:12px auto 0">本月回馈内容还在筹备中，敬请期待店长公布～</p>')
+      +(S.managerMode?'<div style="margin-top:16px"><button class="btn btn-sm btn-solid" id="editCaptainBtn" type="button">✎ 编辑本月回馈</button></div>':'')
+      +'</div>';
+    if(c.items.length){
+      h+='<div class="captain-list">'+c.items.map(function(it,i){
+        return '<div class="captain-item"><div class="ci-ico">✦</div><div style="flex:1">'
+          +'<div style="font-weight:700">'+esc(it.t)+'</div><div class="muted" style="font-size:13.5px">'+esc(it.d||'')+'</div></div>'
+          +(S.managerMode?'<button class="edit-mini del" data-capdel="'+i+'">删</button>':'')+'</div>';
+      }).join('')+'</div>';
+    }else{
+      h+='<div class="card" style="margin-top:16px"><div class="empty"><span class="sym">♛</span>暂无回馈条目 · 店长可在设置中逐条添加</div></div>';
+    }
+    box.innerHTML=h;
+    var eb=document.getElementById('editCaptainBtn');
+    if(eb)eb.addEventListener('click',captainModal);
+    box.querySelectorAll('[data-capdel]').forEach(function(b){
+      b.addEventListener('click',function(){c.items.splice(parseInt(b.dataset.capdel,10),1);save();renderCaptain();});
+    });
+  }
+  function captainModal(){
+    var c=S.captain;
+    openModal('<h3>编辑当月舰长回馈</h3><div class="m-sub">标题、说明与回馈条目随时可改；留空即显示筹备中状态</div>'
+      +'<form id="capForm"><div class="field"><label>月份标签</label><input name="month" value="'+esc(c.month||'')+'" placeholder="例：2027 年 1 月"></div>'
+      +'<div class="field" style="margin-top:10px"><label>主题标题</label><input name="title" value="'+esc(c.title||'')+'" placeholder="例：一月舰长感谢礼"></div>'
+      +'<div class="field" style="margin-top:10px"><label>说明文案</label><textarea name="note">'+esc(c.note||'')+'</textarea></div>'
+      +'<div class="field" style="margin-top:10px"><label>新增回馈条目（标题｜说明）</label><input id="capNewItem" placeholder="例：专属表情包｜本月上舰解锁"></div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" type="submit">保存</button></div></form>');
+    document.getElementById('capForm').addEventListener('submit',function(ev){
+      ev.preventDefault();var f=new FormData(ev.target);
+      c.month=f.get('month').trim();c.title=f.get('title').trim();c.note=f.get('note').trim();
+      var ni=document.getElementById('capNewItem').value.trim();
+      if(ni){var parts=ni.split('｜');c.items.push({t:parts[0].trim(),d:(parts[1]||'').trim()});}
+      save();closeModal();renderCaptain();toast('舰长回馈已更新');
+    });
+  }
+
+  /* ---------- 每日签到 ---------- */
+  document.getElementById('checkinBtn').addEventListener('click',function(){
+    var u=U();
+    if(u.lastCheckin===todayStr()){toast('今天已经签到过啦，明天再来 🪶');return;}
+    u.lastCheckin=todayStr();
+    S.stats.today++;S.stats.total++;
+    save();addFeather(1,'每日签到',true);renderHome();toast('签到成功，+1 🪶 欢迎光临 Maison d’Aube');
+  });
+
+  /* ---------- 身份 / 店长模式 / 设置 ---------- */
+  function renderSettings(){
+    document.getElementById('setProxy').value=S.proxyUrl||'';
+    document.getElementById('setManualLive').value=S.manualLive===null?'auto':(S.manualLive?'true':'false');
+    document.getElementById('setMailOpen').value=S.mailbox.open?'true':'false';
+    document.getElementById('setMailTitle').value=S.mailbox.title||'';
+    document.getElementById('setMailDesc').value=S.mailbox.desc||'';
+    renderOwnerWhispers();renderOrders();renderMemberRoster();
+  }
+  function renderMemberRoster(){
+    var box=document.getElementById('memberRoster');if(!box)return;
+    document.getElementById('memberCount').textContent=S.accounts.length;
+    box.innerHTML=S.accounts.length?S.accounts.slice().sort(function(a,b){return a.no-b.no;}).map(function(a){
+      return '<div class="item-card"><div class="item-top">'
+        +'<span class="chip rose">No.'+String(a.no).padStart(4,'0')+'</span>'
+        +'<strong style="color:var(--ink)">'+esc(a.nick)+'</strong>'
+        +'<span class="chip">'+maskPhone(a.phone)+'</span>'
+        +'<span class="time">注册于 '+timeAgo(a.regTime)+'</span>'
+        +'<span style="margin-left:auto;color:var(--rose);font-weight:700">🪶 '+(a.feathers||0)+'</span></div></div>';
+    }).join(''):'<div class="empty"><span class="sym">No.</span>还没有会员注册，注册顺序即为编号顺序</div>';
+  }
+  document.getElementById('saveLiveSet').addEventListener('click',function(){
+    S.proxyUrl=document.getElementById('setProxy').value.trim();
+    var v=document.getElementById('setManualLive').value;
+    S.manualLive=v==='auto'?null:(v==='true');
+    save();renderLive();pollLive();toast('开播设置已保存');
+  });
+  document.getElementById('saveMailSet').addEventListener('click',function(){
+    S.mailbox.open=document.getElementById('setMailOpen').value==='true';
+    S.mailbox.title=document.getElementById('setMailTitle').value.trim();
+    S.mailbox.desc=document.getElementById('setMailDesc').value.trim();
+    save();renderMailbox();toast('留言箱设置已保存');
+  });
+  document.getElementById('exportDataBtn').addEventListener('click',function(){
+    var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='maison-daube-backup.json';a.click();
+    toast('已导出备份 JSON');
+  });
+  document.getElementById('resetDataBtn').addEventListener('click',function(){
+    openModal('<h3>恢复初始示例？</h3><div class="m-sub">当前浏览器里的留言、羽毛、设置都会被重置为示例数据，不可撤销。</div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" id="confirmReset">确认重置</button></div>');
+    document.getElementById('confirmReset').addEventListener('click',function(){S=defaults();save();closeModal();initAll();toast('已恢复初始示例');});
+  });
+
+  /* ---------- 手机号注册 / 登录账户 ---------- */
+  var regCode=null,regPhone='';
+  function sendCode(phone,labelEl){
+    if(!/^1[3-9]\d{9}$/.test(phone)){toast('请输入正确的 11 位手机号');return false;}
+    regCode=String(Math.floor(100000+Math.random()*900000));
+    regPhone=phone;
+    if(labelEl)labelEl.textContent='演示验证码：'+regCode+'（本地生成，无真实短信）';
+    toast('验证码已生成，见下方提示');
+    return true;
+  }
+  function accountModal(){
+    var a=currentAccount();
+    if(a){
+      openModal('<h3>我的会员卡</h3><div class="m-sub">Maison d’Aube · 常客登记簿</div>'
+        +'<div style="border:1px solid var(--gold-l);border-radius:12px;padding:18px;background:linear-gradient(135deg,var(--paper),var(--gold-p));text-align:center">'
+        +'<div style="font-family:var(--serif);font-style:italic;color:var(--gold);font-size:14px;letter-spacing:.12em">MEMBRE · 常客编号</div>'
+        +'<div style="font-family:var(--serif);font-size:38px;font-weight:700;color:var(--rose);line-height:1.2">No.'+String(a.no).padStart(4,'0')+'</div>'
+        +'<div style="margin-top:8px;font-weight:600">'+esc(a.nick)+'</div>'
+        +'<div class="time">'+maskPhone(a.phone)+' · 注册于 '+timeAgo(a.regTime)+'</div>'
+        +'<div style="margin-top:10px"><span class="chip">🪶 '+(a.feathers||0)+' 根羽毛</span></div></div>'
+        +'<form id="nickForm" style="margin-top:14px"><div class="field"><label>修改称呼</label>'
+        +'<div style="display:flex;gap:8px"><input name="nick" value="'+esc(a.nick)+'" maxlength="20" required><button class="btn btn-sm btn-solid" type="submit">保存</button></div></div></form>'
+        +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" id="logoutBtn">退出登录</button></div>'
+        +'<p class="time" style="margin-top:10px">编号按注册顺序发放，退出后仍可用手机号登录找回羽毛、悄悄话与点单记录。</p>');
+      document.getElementById('nickForm').addEventListener('submit',function(ev){
+        ev.preventDefault();a.nick=new FormData(ev.target).get('nick').trim();save();closeModal();initAll();toast('称呼已更新');
+      });
+      document.getElementById('logoutBtn').addEventListener('click',function(){
+        S.currentAccount=null;S.profile.nick=S.guest.nick;S.profile.uid=S.guest.uid;
+        S.managerMode=false;save();closeModal();initAll();toast('已退出登录，回到访客身份');
+      });
+      return;
+    }
+    // 未登录：注册 / 登录
+    openModal('<h3>注册 / 登录</h3><div class="m-sub">用手机号登记，按注册顺序领取专属常客编号（No.0001 起）</div>'
+      +'<div style="display:flex;gap:8px;margin-bottom:16px"><button class="btn btn-sm btn-solid" id="tabReg" type="button">手机号注册</button><button class="btn btn-sm btn-ghost" id="tabLogin" type="button">已有账号登录</button></div>'
+      +'<div id="authPane"></div>');
+    function showReg(){
+      document.getElementById('tabReg').className='btn btn-sm btn-solid';
+      document.getElementById('tabLogin').className='btn btn-sm btn-ghost';
+      document.getElementById('authPane').innerHTML='<form id="regForm">'
+        +'<div class="field"><label>手机号 *</label><input id="regPhone" type="tel" inputmode="numeric" maxlength="11" required placeholder="11 位手机号"></div>'
+        +'<div class="field" style="margin-top:10px"><label>称呼 *</label><input id="regNick" maxlength="20" required placeholder="希望店长怎么称呼你"></div>'
+        +'<div class="field" style="margin-top:10px"><label>验证码 *</label>'
+        +'<div style="display:flex;gap:8px"><input id="regCode" inputmode="numeric" maxlength="6" required placeholder="6 位验证码"><button class="btn btn-sm" type="button" id="getCodeBtn">获取验证码</button></div></div>'
+        +'<div class="time" id="codeHint" style="margin-top:8px;color:var(--rose)"></div>'
+        +'<div class="form-actions"><button class="btn btn-sm btn-solid" type="submit">注册并领取编号</button></div></form>'
+        +'<p class="time" style="margin-top:12px">＊ 纯静态站点无短信通道，验证码为本地演示生成；正式上线可接入短信服务。</p>';
+      document.getElementById('getCodeBtn').addEventListener('click',function(){
+        sendCode(document.getElementById('regPhone').value.trim(),document.getElementById('codeHint'));
+      });
+      document.getElementById('regForm').addEventListener('submit',function(ev){
+        ev.preventDefault();
+        var phone=document.getElementById('regPhone').value.trim();
+        var nick=document.getElementById('regNick').value.trim();
+        var code=document.getElementById('regCode').value.trim();
+        if(!/^1[3-9]\d{9}$/.test(phone)){toast('请输入正确的 11 位手机号');return;}
+        if(!regCode||code!==regCode||phone!==regPhone){toast('验证码不正确或已过期，请重新获取');return;}
+        for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].phone===phone){toast('该手机号已注册，请直接登录');return;}
+        var no=S.accounts.length+1;
+        var newAcc={no:no,phone:phone,nick:nick||'常客 No.'+String(no).padStart(4,'0'),uid:uid(),regTime:Date.now(),
+          feathers:0,lastCheckin:'',dailyEarn:0,dailyDate:todayStr(),likedPosts:{},ledger:[]};
+        S.accounts.push(newAcc);
+        S.currentAccount=newAcc.uid;S.profile.nick=newAcc.nick;S.profile.uid=newAcc.uid;
+        save();closeModal();initAll();toast('注册成功！你是第 '+no+' 位常客 · No.'+String(no).padStart(4,'0'));
+      });
+    }
+    function showLogin(){
+      document.getElementById('tabReg').className='btn btn-sm btn-ghost';
+      document.getElementById('tabLogin').className='btn btn-sm btn-solid';
+      document.getElementById('authPane').innerHTML='<form id="loginForm">'
+        +'<div class="field"><label>手机号 *</label><input id="loginPhone" type="tel" inputmode="numeric" maxlength="11" required placeholder="11 位手机号"></div>'
+        +'<div class="field" style="margin-top:10px"><label>验证码 *</label>'
+        +'<div style="display:flex;gap:8px"><input id="loginCode" inputmode="numeric" maxlength="6" required placeholder="6 位验证码"><button class="btn btn-sm" type="button" id="getCodeBtn2">获取验证码</button></div></div>'
+        +'<div class="time" id="codeHint2" style="margin-top:8px;color:var(--rose)"></div>'
+        +'<div class="form-actions"><button class="btn btn-sm btn-solid" type="submit">登录</button></div></form>';
+      document.getElementById('getCodeBtn2').addEventListener('click',function(){
+        sendCode(document.getElementById('loginPhone').value.trim(),document.getElementById('codeHint2'));
+      });
+      document.getElementById('loginForm').addEventListener('submit',function(ev){
+        ev.preventDefault();
+        var phone=document.getElementById('loginPhone').value.trim();
+        var code=document.getElementById('loginCode').value.trim();
+        if(!regCode||code!==regCode||phone!==regPhone){toast('验证码不正确或已过期，请重新获取');return;}
+        var found=null;
+        for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].phone===phone){found=S.accounts[i];break;}
+        if(!found){toast('该手机号尚未注册，请先注册');return;}
+        S.currentAccount=found.uid;S.profile.nick=found.nick;S.profile.uid=found.uid;
+        save();closeModal();initAll();toast('欢迎回来，'+found.nick+'（No.'+String(found.no).padStart(4,'0')+'）');
+      });
+    }
+    document.getElementById('tabReg').addEventListener('click',showReg);
+    document.getElementById('tabLogin').addEventListener('click',showLogin);
+    showReg();
+  }
+  document.getElementById('accountBtn').addEventListener('click',accountModal);
+  document.getElementById('bannerRegBtn').addEventListener('click',accountModal);
+
+  // 访客设定（未登录时可用）
+  document.getElementById('identityBtn').addEventListener('click',function(){
+    openModal('<h3>访客设定</h3><div class="m-sub">未注册也能逛店；注册手机号后，积分与私密记录会绑定账户、可跨设备找回。</div>'
+      +'<form id="idForm"><div class="field"><label>访客称呼</label><input name="nick" value="'+esc(S.guest.nick)+'" maxlength="20" placeholder="匿名常客"></div>'
+      +'<p class="time" style="margin-top:10px">注册会员请先点顶栏「注册 / 登录」。</p>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-solid" type="submit">保存</button></div></form>');
+    document.getElementById('idForm').addEventListener('submit',function(ev){
+      ev.preventDefault();S.guest.nick=new FormData(ev.target).get('nick').trim();save();closeModal();initAll();toast('访客称呼已保存');
+    });
+  });
+
+  document.getElementById('managerBtn').addEventListener('click',function(){
+    if(S.managerMode){
+      openModal('<h3>退出店长模式？</h3><div class="m-sub">退出后编辑与私密管理入口会隐藏。</div>'
+        +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" id="doLogout">退出</button></div>');
+      document.getElementById('doLogout').addEventListener('click',function(){
+        S.managerMode=false;save();closeModal();initAll();toast('已退出店长模式');
+      });
+      return;
+    }
+    openModal('<h3>店长入口</h3><div class="m-sub">输入店长口令，解锁节目单 / 日志编辑、留言箱开关、悄悄话回复与点单管理。</div>'
+      +'<form id="passForm"><div class="field"><label>店长口令</label><input name="pass" type="password" required placeholder="输入口令"></div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" type="submit">进入店长模式</button></div></form>'
+      +'<p class="time" style="margin-top:12px">初始口令见交付说明（源码中 MANAGER_PASS 可自行修改）。</p>');
+    document.getElementById('passForm').addEventListener('submit',function(ev){
+      ev.preventDefault();
+      if(new FormData(ev.target).get('pass').trim()===MANAGER_PASS){
+        S.managerMode=true;save();closeModal();initAll();go('settings');toast('欢迎回来，店长 ✦');
+      }else{toast('口令不正确，请重试');}
+    });
+  });
+
+  /* ---------- 弹窗 ---------- */
+  var mask=document.getElementById('modalMask'),modalBox=document.getElementById('modalBox');
+  function openModal(html){modalBox.innerHTML=html;mask.classList.add('show');}
+  function closeModal(){mask.classList.remove('show');modalBox.innerHTML='';}
+  mask.addEventListener('click',function(e){
+    if(e.target===mask||e.target.closest('[data-close]'))closeModal();
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+  /* ---------- 主页门厅（集中选择所有栏目） ---------- */
+  var HALL=[
+    ['program','Ⅰ','本周节目单','看看接下来播什么'],
+    ['journal','Ⅱ','店长日志','每日手记与小票'],
+    ['videos','▷','视频鉴赏','投递想让店长看的'],
+    ['whispers','✉','悄悄话','仅你与店长可见'],
+    ['forum','☕','客人论坛','常客们的茶水间'],
+    ['feathers','❧','羽毛积分','签到攒羽毛换咖啡'],
+    ['mailbox','✦','留言箱','翻牌查看隐藏留言'],
+    ['recordings','▦','录播日历','按月回看直播录播'],
+    ['captain','♛','当月舰长回馈','店长的感谢与回馈'],
+    ['about','Ⅲ','关于店长','双形态透明底形象']
+  ];
+  function buildHall(){
+    var g=document.getElementById('hallGrid');if(!g)return;
+    g.innerHTML=HALL.map(function(x){
+      return '<div class="hall-card" data-go="'+x[0]+'"><div class="hc-sym">'+x[1]+'</div>'
+        +'<div class="hc-t">'+x[2]+'</div><div class="hc-d">'+x[3]+'</div></div>';
+    }).join('');
+    // 门厅卡片点击后由 go() 关闭遮罩；此处再次绑定以确保
+    g.querySelectorAll('[data-go]').forEach(function(c){
+      c.addEventListener('click',function(){go(c.dataset.go);});
+    });
+  }
+  function openHall(){document.getElementById('hallMask').classList.add('show');}
+  document.getElementById('hallBtn').addEventListener('click',openHall);
+  document.getElementById('topHallBtn').addEventListener('click',function(){go('home');openHall();});
+  document.getElementById('homeBrand').addEventListener('click',function(){go('home');});
+  document.getElementById('hallClose').addEventListener('click',function(){
+    document.getElementById('hallMask').classList.remove('show');
+  });
+
+  /* ---------- 主页漂浮光点特效 ---------- */
+  function buildSparkles(){
+    var box=document.getElementById('h3Sparkle');if(!box)return;
+    var h='';
+    for(var i=0;i<32;i++){
+      var left=(Math.random()*100).toFixed(1)+'%';
+      var top=(30+Math.random()*70).toFixed(1)+'%';
+      var dur=(7+Math.random()*9).toFixed(1)+'s';
+      var delay=(-Math.random()*12).toFixed(1)+'s';
+      var size=(3+Math.random()*4).toFixed(1)+'px';
+      h+='<i style="left:'+left+';top:'+top+';width:'+size+';height:'+size+';animation-duration:'+dur+';animation-delay:'+delay+'"></i>';
+    }
+    // 飘落的金色花瓣
+    for(var j=0;j<16;j++){
+      var pl=(Math.random()*100).toFixed(1)+'%';
+      var pd=(9+Math.random()*10).toFixed(1)+'s';
+      var pdy=(-Math.random()*18).toFixed(1)+'s';
+      var sc=(0.6+Math.random()*0.9).toFixed(2);
+      h+='<b style="left:'+pl+';top:-20px;animation-duration:'+pd+';animation-delay:'+pdy+';transform:scale('+sc+')"></b>';
+    }
+    box.innerHTML=h;
+  }
+  buildSparkles();
+  buildHall();
+
+  /* ---------- 主页插画鼠标视差（弱化、尊重减少动态） ---------- */
+  (function(){
+    var bg=document.getElementById('bhBg'),hero=document.getElementById('hero3d');
+    if(!bg||!hero)return;
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    hero.addEventListener('pointermove',function(e){
+      if(e.pointerType==='touch')return;
+      var r=hero.getBoundingClientRect();
+      var dx=(e.clientX-r.left)/r.width-0.5,dy=(e.clientY-r.top)/r.height-0.5;
+      // 随鼠标方向微微移动（同向，幅度柔和）
+      bg.style.setProperty('--px',(dx*18).toFixed(1)+'px');
+      bg.style.setProperty('--py',(dy*14).toFixed(1)+'px');
+    },{passive:true});
+    hero.addEventListener('pointerleave',function(){
+      bg.style.setProperty('--px','0px');bg.style.setProperty('--py','0px');
+    });
+  })();
+
+  /* ---------- 鼠标拖尾特效 ---------- */
+  (function(){
+    var cv=document.createElement('canvas');cv.id='trail';document.body.appendChild(cv);
+    var ctx=cv.getContext('2d'),W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2);
+    function resize(){
+      W=window.innerWidth;H=window.innerHeight;
+      cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+      cv.style.width=W+'px';cv.style.height=H+'px';
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    resize();window.addEventListener('resize',resize);
+    var pts=[],active=false;
+    var colors=['rgba(230,201,149,','rgba(201,168,106,','rgba(245,224,180,'];
+    window.addEventListener('pointermove',function(e){
+      if(e.pointerType==='touch')return;
+      pts.push({x:e.clientX,y:e.clientY,t:Date.now(),c:colors[pts.length%colors.length],r:2+Math.random()*2.2});
+      if(pts.length>34)pts.shift();
+      active=true;
+    },{passive:true});
+    function loop(){
+      requestAnimationFrame(loop);
+      ctx.clearRect(0,0,W,H);
+      if(!active)return;
+      var now=Date.now();
+      pts=pts.filter(function(p){return now-p.t<620;});
+      for(var i=1;i<pts.length;i++){
+        var a=pts[i-1],b=pts[i];
+        var life=1-(now-b.t)/620;
+        if(life<=0)continue;
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle=b.c+(life*0.32).toFixed(3)+')';
+        ctx.lineWidth=(b.r*life).toFixed(2);
+        ctx.lineCap='round';ctx.stroke();
+      }
+      pts.forEach(function(p){
+        var life=1-(now-p.t)/620;if(life<=0)return;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r*life*0.9,0,Math.PI*2);
+        ctx.fillStyle=p.c+(life*0.42).toFixed(3)+')';ctx.fill();
+      });
+      if(!pts.length)active=false;
+    }
+    loop();
+  })();
+
+  /* ---------- 黑金 / 白色 主题切换 ---------- */
+  var THEME_KEY='aube_theme_v1';
+  function applyTheme(light){
+    document.body.classList.toggle('theme-light',!!light);
+    try{localStorage.setItem(THEME_KEY,light?'light':'dark');}catch(e){}
+    var btn=document.getElementById('themeBtn');
+    if(btn)btn.textContent=light?'◐ 黑金':'◐ 白色';
+    var logo=document.querySelector('.bh-logo');
+    if(logo)logo.src=light?'assets/logo-alba-transparent.png':'assets/logo-alba-invert.png';
+  }
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    applyTheme(!document.body.classList.contains('theme-light'));
+  });
+  var savedTheme=null;
+  try{savedTheme=localStorage.getItem(THEME_KEY);}catch(e){}
+  applyTheme(true);
+
+  /* ---------- 初始化 ---------- */
+  function initAll(){
+    document.querySelector('.stage-inner').classList.toggle('home-mode',curView==='home');
+    document.body.classList.toggle('on-home',curView==='home');
+    document.getElementById('ownerChip').classList.toggle('hidden',!S.managerMode);
+    document.getElementById('adminGroup').classList.toggle('hidden',!S.managerMode);
+    document.getElementById('managerBtn').textContent=S.managerMode?'退出店长模式':'店长入口';
+    var a=currentAccount();
+    document.getElementById('accountBtn').textContent=a?('No.'+String(a.no).padStart(4,'0')+' · '+a.nick):'注册 / 登录';
+    document.getElementById('identityBtn').classList.toggle('hidden',!!a);
+    document.getElementById('identityBtn').textContent=S.guest.nick||'访客设定';
+    var banner=document.getElementById('memberBanner');
+    if(banner)banner.classList.toggle('hidden',!!a);
+    renderDrinks();
+    renderView(curView);
+    refreshFeatherUI();
+    renderLive();
+  }
+  initAll();
+})();
+</script>
+
+
+</body>
+</html>
