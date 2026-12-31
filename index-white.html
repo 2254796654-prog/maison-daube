@@ -976,9 +976,10 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   /* ===== Supabase 后端配置（多人共享）=====
    * 填入 Supabase Project URL 与 publishable/anon key 即启用后端模式；
    * 留空或网络不可用时自动降级为浏览器本地模式，页面照常可用。 */
-  var SUPA_URL='https://jpgrfndflvysvdvaqk.supabase.co';
-  var SUPA_KEY='sb_publishable_VC_CHLPPEQrITA5K1xc7Jw_l3HfrU-q';
-  var BE=!!(SUPA_URL&&SUPA_KEY);
+  var SUPA_URL='https://env-d3g7p5dxa50ec4ab3.api.tcloudbasegateway.com/supabase';
+  var SUPA_KEY='eyJhbGciOiJSUzI1NiIsImtpZCI6ImExZjk1MjYzLWM1N2UtNDNmOS05ODQ4LTM0YmU1MzVmMzQ1ZCJ9.eyJpc3MiOiJodHRwczovL2Vudi1kM2c3cHhkYWs1MGViNGFiMy5hcC1zaGFuZ2hhaS50Y2ItYXBpLnRlbmNlbnRjbG91ZGFwaS5jb20iLCJzdWIiOiJhbm9uIiwiYXVkIjoiZW52LWQzZzdweGRhazUwZWI0YWIzIiwiZXhwIjo0MDcwOTA2NTE3LCJpYXQiOjE3OTg3NTkzMTcsIm5vbmNlIjoiMTlWSmNxZHpSNHl4SW5YalhkZDhZQSIsImF0X2hhc2giOiIxOVZKY3FkelI0eXhJblhqWGRkOFlBIiwibmFtZSI6IkFub255bW91cyIsInNjb3BlIjoiYW5vbnltb3VzIiwicHJvamVjdF9pZCI6ImVudi1kM2c3cHhkYWs1MGViNGFiMyIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.fcQ0CZQ7dTFN9vSlwA6uBByc97PiBaII-cDXDxOz8wXweMxA9WlLaxWmRHNLG7_L577Mkca2uioedJ3ttE2-Ijx9T0zGC-Gp67X87qvCOfPAViFZ3_e3Y2Ux26BzOdmQLg0DY9JVmLpUTL6cgxG-VaPsbKtASQHaR89fah-Um1L61wGiHeWHJysvY9f46q_RxXuYJVwTDO6nb3bGVU2EN2BFDQ85DTRzygv_Twgh0QUZFnoKn1-KULnoonM1tj-7g2VVDBOcYPVWsLlVPU9bh6yiESR00au2LnnXF_6HFuc9Wnyka-9Ed8Q0DF6mjrnpfolnyBkVzSqmIv1LardoF_PyR3nGUN1cB_vv4vH1HpV32MVa87_I8KCdJdT6_t-dAbxrERbwe7kA4REz7POOsIOQHra1vC8s1JXaqTp2Lab3bKguLJhr7k2CzMlbI9jk6MsYnSznLijCwLEXlz2XThCD_jR_V8_DhLl9InEt4P8vEawMQEF0lCQhfbRc75Wikd9hYpIDJr9JSfEjns-kMOcRYIS4b6fdGaUcss4bwCC_wCwjR5WBVmLWlbDSyegcDGMt67JhN9vzJI6i5Ja7nrChHQpXLHduyYGE7A4LHeq_HtfeQr-KJTVIJ8W9hJ1K9e-Bv14u7DbJCgrnDJGVNa8qNiDBDjGzOMTL0ie6vOY';
+  // 云端数据面网关激活后置 true（并把下方 SUPA_URL/SUPA_KEY 换成有效环境），即可切到多人共享后端
+  var BE=false;
   var SESS_KEY='aube_sess_v2'; // 保存 {token, my_uid, my_no, my_nick, my_phone, manager}
   var SESS=(function(){try{return JSON.parse(localStorage.getItem(SESS_KEY))||null;}catch(e){return null;}})();
   function saveSess(){try{if(SESS)localStorage.setItem(SESS_KEY,JSON.stringify(SESS));else localStorage.removeItem(SESS_KEY);}catch(e){}}
