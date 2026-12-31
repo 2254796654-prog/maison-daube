@@ -969,9 +969,128 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   var BILI_LIVE='https://live.bilibili.com/1796122241';
   var MID='3747582746562151';
   var DIRECT_API='https://api.live.bilibili.com/room/v1/Room/getRoomInfoOld?mid='+MID;
-  var MANAGER_PASS='aube2027'; // 店长口令，可自行修改
+  var MANAGER_PASS='aube2027'; // 店长口令（本地演示模式；后端模式以 Supabase 为准）
   var FEATHER_COST=150;
   var DATA_KEY='aube_maison_v1';
+
+  /* ===== Supabase 后端配置（多人共享）=====
+   * 填入 Supabase Project URL 与 publishable/anon key 即启用后端模式；
+   * 留空或网络不可用时自动降级为浏览器本地模式，页面照常可用。 */
+  var SUPA_URL='https://jpgrfndflvysvdvaqk.supabase.co';
+  var SUPA_KEY='sb_publishable_VC_CHLPPEQrITA5K1xc7Jw_l3HfrU-q';
+  var BE=!!(SUPA_URL&&SUPA_KEY);
+  var SESS_KEY='aube_sess_v2'; // 保存 {token, my_uid, my_no, my_nick, my_phone, manager}
+  var SESS=(function(){try{return JSON.parse(localStorage.getItem(SESS_KEY))||null;}catch(e){return null;}})();
+  function saveSess(){try{if(SESS)localStorage.setItem(SESS_KEY,JSON.stringify(SESS));else localStorage.removeItem(SESS_KEY);}catch(e){}}
+  function tok(){return SESS?SESS.token:null;}
+  function rpcErr(j){return (j&&(j.message||j.error||j.hint))||'请求失败';}
+  function rpc(fn,args){
+    if(!BE)return Promise.reject(new Error('后端未配置'));
+    var body=Object.assign({},args||{});
+    return fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{
+      method:'POST',
+      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    }).then(function(r){return r.json().then(function(j){
+      if(!r.ok)throw new Error(rpcErr(j));
+      return j;
+    });});
+  }
+  // 把服务端快照映射进前端 S，并同步身份/积分/所有栏目
+  function applySnap(snap){
+    if(!snap||!snap.ok)return;
+    S.program=snap.program||[];
+    S.journal=snap.journal||[];
+    S.videos=snap.videos||[];
+    S.whispers=snap.whispers||[];
+    S.mailbox=snap.mailbox||{open:false,title:'',desc:'',messages:[]};
+    // 归一化：后端字段 -> 前端渲染字段
+    var noByUid={};
+    (snap.roster||[]).forEach(function(r){
+      var n=parseInt(String(r.no).replace(/\D/g,''),10);
+      if(r.uid)noByUid[r.uid]=r.no;
+    });
+    S.orders=(snap.orders||[]).map(function(o){
+      return Object.assign({},o,{done:!!o.fulfilled,no:o.no||noByUid[o.uid]||''});
+    });
+    S.recordings=snap.recordings||[];
+    var cap=snap.captain||{month:'',title:'',note:'',items:[]};
+    S.captain=Object.assign({},cap,{items:(cap.items||[]).map(function(it){return {id:it.id,t:it.title,d:it.body};})});
+    S.threads=(snap.threads||[]).map(function(t){
+      return Object.assign({},t,{replies:(t.replies||[]).map(function(r){return Object.assign({},r,{no:r.no||noByUid[r.uid]||''});})});
+    });
+    S.whispers=(snap.whispers||[]).map(function(w){return Object.assign({},w,{no:w.no||noByUid[w.uid]||''});});
+    S.mailbox=Object.assign({},snap.mailbox||{open:false,title:'',desc:'',messages:[]});
+    S.mailbox.messages=(S.mailbox.messages||[]).map(function(m){return Object.assign({},m,{no:m.no||noByUid[m.uid]||''});});
+    S.stats=snap.stats||S.stats;
+    S.managerMode=!!snap.manager;
+    if(snap.settings){
+      S.proxyUrl=snap.settings.proxyUrl||'';
+      S.manualLive=(typeof snap.settings.manualLive==='undefined')?null:snap.settings.manualLive;
+    }
+    S.roster=snap.roster||[];
+    // 会员名册对齐前端 accounts 结构
+    S.accounts=(snap.roster||[]).map(function(r){
+      return {no:parseInt(String(r.no).replace(/\D/g,''),10),nick:r.nick,phone:r.phone,feathers:r.feathers,
+        regTime:Date.parse((r.joined||'').replace(' ','T')+'Z')||Date.now()};
+    });
+    SESS={token:SESS?SESS.token:null,my_uid:snap.my_uid,my_no:snap.my_no,my_nick:snap.my_nick,my_phone:snap.my_phone,manager:!!snap.manager};
+    saveSess();
+    S.profile.nick=snap.my_nick||S.guest.nick||'';
+    S.guest.feathers=snap.feathers||0;
+    S.guest.lastCheckin=snap.lastCheckin||'';
+    S.guest.dailyEarn=snap.dailyEarn||0;
+    S.guest.dailyDate=snap.dailyDate||todayStr();
+    S.guest.likedPosts=snap.likedPosts||{};
+    S.guest.ledger=snap.ledger||[];
+    save();
+    initAll();
+  }
+  function refreshSnap(msg){
+    return rpc('get_snapshot',{p_token:tok()}).then(function(s){applySnap(s);if(msg)toast(msg);})
+      .catch(function(err){toast('同步失败：'+err.message);});
+  }
+  // 后端模式：把 dataURL/文件 上传 Storage，返回公开 URL；本地模式原样返回 dataURL
+  function uploadMedia(pick,cb){
+    if(!BE){cb();return;}
+    var tasks=[],imgs=[],vids=[];
+    function upBlob(blob,ext){
+      var path='u'+(SESS&&SESS.my_uid?SESS.my_uid.replace(/[^a-zA-Z0-9]/g,'').slice(0,12):'g')+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,7)+'.'+ext;
+      return fetch(SUPA_URL+'/storage/v1/object/forum-media/'+path,{
+        method:'POST',
+        headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':blob.type||'application/octet-stream','x-upsert':'true'},
+        body:blob
+      }).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error('上传失败 '+t);});return SUPA_URL+'/storage/v1/object/public/forum-media/'+path;});
+    }
+    function dataUrlToBlob(du){
+      var parts=du.split(','),mime=/data:([^;]+)/.exec(parts[0])?RegExp.$1:'image/jpeg';
+      var bin=atob(parts[1]),arr=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+      return new Blob([arr],{type:mime});
+    }
+    pick.imgs.forEach(function(d){tasks.push(upBlob(dataUrlToBlob(d),'jpg').then(function(u){imgs.push(u);}));});
+    pick.videos.forEach(function(v){
+      var ext=(v.name&&/\.(\w+)$/.exec(v.name))?RegExp.$1.toLowerCase():'mp4';
+      if(!/^[a-z0-9]{2,5}$/.test(ext))ext='mp4';
+      tasks.push(upBlob(dataUrlToBlob(v.src),ext).then(function(u){vids.push({src:u,name:v.name||''});}));
+    });
+    Promise.all(tasks).then(function(){pick.imgs=imgs;pick.videos=vids;cb();})
+      .catch(function(err){toast('媒体上传失败：'+err.message);});
+  }
+  function needLogin(){if(BE&&!tok()){toast('请先点右上角「注册 / 登录」后再操作');return true;}return false;}
+  // 统一处理 RPC 返回：mgr_* 直接返回快照，m_*/auth_* 返回 {snapshot,...}
+  function applyResult(res,msg){
+    if(!res)return;
+    if(res.token)SESS=Object.assign(SESS||{},{token:res.token});
+    if(res.snapshot&&res.snapshot.ok)applySnap(res.snapshot);
+    else if(res.ok&&res.program)applySnap(res);
+    saveSess();
+    if(msg)toast(msg);
+  }
+  function beCall(fn,args,ok){
+    return rpc(fn,Object.assign({p_token:tok()},args||{})).then(function(r){applyResult(r,ok);return r;})
+      .catch(function(e){toast('操作失败：'+e.message);throw e;});
+  }
   var DRINKS=[
     {id:'espresso',e:'☕',n:'热美式'},{id:'latte',e:'🥛',n:'拿铁'},
     {id:'cappuccino',e:'☕',n:'卡布奇诺'},{id:'matcha',e:'🍵',n:'抹茶拿铁'},
@@ -1072,12 +1191,23 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
 
   /* ---------- 当前账户与积分档案 ---------- */
   function currentAccount(){
+    if(BE){
+      if(!SESS||!SESS.my_no||SESS.manager)return null;
+      return {
+        uid:SESS.my_uid, no:parseInt(String(SESS.my_no).replace(/\D/g,''),10)||0,
+        nick:SESS.my_nick||'常客', phone:SESS.my_phone||'', regTime:Date.now(),
+        feathers:S.guest.feathers||0, lastCheckin:S.guest.lastCheckin||'',
+        dailyEarn:S.guest.dailyEarn||0, dailyDate:S.guest.dailyDate||todayStr(),
+        likedPosts:S.guest.likedPosts||{}, ledger:S.guest.ledger||[]
+      };
+    }
     if(!S.currentAccount)return null;
     for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].uid===S.currentAccount)return S.accounts[i];
     return null;
   }
   // 返回当前活跃用户的「积分 / 身份档案」对象（登录账户或访客）
   function U(){
+    if(BE)return S.guest; // 后端模式积分统一从快照同步到 S.guest
     var a=currentAccount();
     if(a){
       if(typeof a.feathers!=='number')a.feathers=0;
@@ -1088,9 +1218,9 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     }
     return S.guest;
   }
-  function myUid(){return S.currentAccount||S.guest.uid;}
-  function myNick(){return (currentAccount()?currentAccount().nick:S.guest.nick)||'匿名常客';}
-  function myMemberNo(){var a=currentAccount();return a?('No.'+String(a.no).padStart(4,'0')):null;}
+  function myUid(){return BE?((SESS&&SESS.my_uid)||'guest'):(S.currentAccount||S.guest.uid);}
+  function myNick(){return BE?((SESS&&SESS.my_nick)||'匿名常客'):((currentAccount()?currentAccount().nick:S.guest.nick)||'匿名常客');}
+  function myMemberNo(){if(BE)return (SESS&&SESS.my_no)||null;var a=currentAccount();return a?('No.'+String(a.no).padStart(4,'0')):null;}
   function maskPhone(p){return p?p.slice(0,3)+'****'+p.slice(7):'';}
 
   /* ---------- 羽毛积分（跟随当前账户） ---------- */
@@ -1245,7 +1375,9 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     if(!S.managerMode)return;
     var ed=e.target.closest('[data-pedit]'),dl=e.target.closest('[data-pdel]');
     if(ed){programModal(parseInt(ed.dataset.pedit,10));}
-    if(dl){S.program.splice(parseInt(dl.dataset.pdel,10),1);save();renderProgram();toast('已删除该场次');}
+    if(dl){var pi=parseInt(dl.dataset.pdel,10);
+      if(BE){beCall('mgr_delete_program',{p_id:S.program[pi].id},'已删除该场次').catch(function(){});return;}
+      S.program.splice(pi,1);save();renderProgram();toast('已删除该场次');}
   });
   document.getElementById('addProgramBtn').addEventListener('click',function(){programModal(-1);});
   function programModal(idx){
@@ -1262,6 +1394,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     document.getElementById('pmForm').addEventListener('submit',function(ev){
       ev.preventDefault();var f=new FormData(ev.target);
       var obj={day:f.get('day').trim(),en:f.get('en').trim(),time:f.get('time').trim(),tag:f.get('tag').trim(),title:f.get('title').trim(),sub:f.get('sub').trim()};
+      if(BE){
+        if(idx>=0)obj.id=S.program[idx].id;
+        beCall('mgr_upsert_program',{p_item:obj},'节目单已更新').then(function(){closeModal();}).catch(function(){});
+        return;
+      }
       if(idx>=0)S.program[idx]=obj;else S.program.push(obj);
       save();closeModal();renderProgram();toast('节目单已更新');
     });
@@ -1284,7 +1421,9 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     if(!S.managerMode)return;
     var ed=e.target.closest('[data-jedit]'),dl=e.target.closest('[data-jdel]');
     if(ed)journalModal(parseInt(ed.dataset.jedit,10));
-    if(dl){S.journal.splice(parseInt(dl.dataset.jdel,10),1);save();renderJournal();toast('已删除日志');}
+    if(dl){var ji=parseInt(dl.dataset.jdel,10);
+      if(BE){beCall('mgr_delete_journal',{p_id:S.journal[ji].id},'已删除日志').catch(function(){});return;}
+      S.journal.splice(ji,1);save();renderJournal();toast('已删除日志');}
   });
   function journalModal(idx){
     var j=idx>=0?S.journal[idx]:{date:new Date().toLocaleDateString('zh-CN'),no:'NO.'+pad(new Date().getMonth()+1)+pad(new Date().getDate()),title:'',body:'',mood:''};
@@ -1298,6 +1437,12 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     document.getElementById('jmForm').addEventListener('submit',function(ev){
       ev.preventDefault();var f=new FormData(ev.target);
       var obj={date:f.get('date').trim(),no:f.get('no').trim(),title:f.get('title').trim(),body:f.get('body').trim(),mood:f.get('mood').trim()};
+      if(BE){
+        obj.sort=idx>=0?(S.journal[idx].sort||0):(Date.now()%100000);
+        if(idx>=0)obj.id=S.journal[idx].id;
+        beCall('mgr_upsert_journal',{p_item:obj},'店长日志已保存').then(function(){closeModal();}).catch(function(){});
+        return;
+      }
       if(idx>=0)S.journal[idx]=obj;else S.journal.unshift(obj);
       save();closeModal();renderJournal();toast('店长日志已保存');
     });
@@ -1445,6 +1590,15 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     document.getElementById('fReplyForm').addEventListener('submit',function(ev){
       ev.preventDefault();var body=document.getElementById('frBody').value.trim();
       if(!body&&!pendingReply.imgs.length&&!pendingReply.videos.length){toast('写点内容或加张照片吧～');return;}
+      if(BE){
+        if(needLogin())return;
+        var pr=pendingReply;
+        uploadMedia(pr,function(){
+          beCall('m_create_reply',{p_thread_id:id,p_body:body,p_imgs:pr.imgs,p_videos:pr.videos},'回帖成功，+1 🪶')
+            .then(function(){pendingReply={imgs:[],videos:[]};renderPending(pendingReply,'fr');}).catch(function(){});
+        });
+        return;
+      }
       t.replies.push({nick:S.managerMode?'店长':myNick(),uid:S.managerMode?'owner':myUid(),no:S.managerMode?'':myMemberNo(),
         badge:S.managerMode,body:body,imgs:pendingReply.imgs.slice(),videos:pendingReply.videos.slice(),t:Date.now()});
       pendingReply={imgs:[],videos:[]};
@@ -1466,6 +1620,15 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     U().nick=nick;
     var body=document.getElementById('f-body').value.trim();
     if(!body&&!pendingThread.imgs.length&&!pendingThread.videos.length){toast('写点内容或加张照片吧～');return;}
+    if(BE){
+      if(needLogin())return;
+      var pt=pendingThread,cat=document.getElementById('f-cat').value,title=document.getElementById('f-title').value.trim();
+      uploadMedia(pt,function(){
+        beCall('m_create_thread',{p_cat:cat,p_title:title,p_body:body,p_imgs:pt.imgs,p_videos:pt.videos},'发布成功，+1 🪶')
+          .then(function(){pendingThread={imgs:[],videos:[]};renderPending(pendingThread,'f');e.target.reset();e.target.classList.add('hidden');forumOpen=null;forumCat='all';}).catch(function(){});
+      });
+      return;
+    }
     S.threads.unshift({id:'t'+Date.now(),cat:document.getElementById('f-cat').value,nick:nick,uid:myUid(),no:myMemberNo(),
       title:document.getElementById('f-title').value.trim(),body:body,imgs:pendingThread.imgs.slice(),videos:pendingThread.videos.slice(),
       t:Date.now(),likes:0,liked:false,replies:[]});
@@ -1486,6 +1649,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       openModal('<h3>删除整帖？</h3><div class="m-sub">「'+esc(dt.title)+'」及其全部回帖将被删除，不可恢复。</div>'
         +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" id="confirmDelThread">确认删除</button></div>');
       document.getElementById('confirmDelThread').addEventListener('click',function(){
+        if(BE){beCall('m_delete_thread',{p_thread_id:dt.id},'帖子已删除').then(function(){closeModal();forumOpen=null;}).catch(function(){});return;}
         for(var i=0;i<S.threads.length;i++)if(S.threads[i].id===dt.id){S.threads.splice(i,1);break;}
         save();closeModal();forumOpen=null;renderForum();toast('帖子已删除');
       });
@@ -1496,11 +1660,13 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       var rt=findThread(forumOpen);if(!rt)return;
       var ri=parseInt(rdel.dataset.rdel,10),r=rt.replies[ri];
       if(!r||!canDel(r.uid)){toast('只有发帖本人或店长可以删除');return;}
+      if(BE){beCall('m_delete_reply',{p_thread_id:rt.id,p_reply_id:r.id},'评论已删除').catch(function(){});return;}
       rt.replies.splice(ri,1);save();renderForumDetail(rt.id);renderForum();toast('评论已删除');return;
     }
     var like=e.target.closest('[data-flike]'),open=e.target.closest('[data-fopen]');
     if(like){
       var t=findThread(like.dataset.flike);if(!t)return;
+      if(BE){if(needLogin())return;beCall('m_like_thread',{p_thread_id:t.id}).catch(function(){});return;}
       if(t.liked){t.liked=false;t.likes=Math.max(0,t.likes-1);}
       else{t.liked=true;t.likes++;addFeather(1,'论坛互动「请喝一杯」');}
       save();if(forumOpen===t.id)renderForumDetail(t.id);renderForum();return;
@@ -1531,6 +1697,12 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     var nick=document.getElementById('v-nick').value.trim()||myNick();U().nick=nick;
     var url=document.getElementById('v-url').value.trim();
     if(!/^https?:\/\//i.test(url)){toast('请填写以 http:// 或 https:// 开头的有效链接');return;}
+    if(BE){
+      if(needLogin())return;
+      beCall('m_submit_video',{p_title:document.getElementById('v-title').value.trim(),p_url:url,p_note:document.getElementById('v-note').value.trim()},'已投递给店长鉴赏，+1 🪶')
+        .then(function(){e.target.reset();}).catch(function(){});
+      return;
+    }
     S.videos.unshift({id:'v'+Date.now(),uid:myUid(),no:myMemberNo(),nick:nick,
       title:document.getElementById('v-title').value.trim(),url:url,
       note:document.getElementById('v-note').value.trim(),t:Date.now()});
@@ -1538,6 +1710,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   });
   document.getElementById('videoList').addEventListener('click',function(e){
     var d=e.target.closest('[data-vdel]');if(!d||!S.managerMode)return;
+    if(BE){beCall('mgr_delete_video',{p_video_id:S.videos[parseInt(d.dataset.vdel,10)].id},'已删除').catch(function(){});return;}
     S.videos.splice(parseInt(d.dataset.vdel,10),1);save();renderVideos();toast('已删除');
   });
 
@@ -1547,7 +1720,9 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     document.getElementById('whisperFormCard').classList.toggle('hidden',isOwner);
     document.getElementById('privacyNote').innerHTML=isOwner
       ?'✦ 店长视图：可查看全部客人的信笺并回复。你的回信只会被对应客人本人看到，其他客人无法查看。'
-      :'✦ 隐私说明：这里只显示「你」投递过的信笺与店长给你的回信，其他客人的内容不会出现在你的视野。当前为本地演示级隔离，正式多人使用需服务端鉴权。';
+      :(BE
+        ?'✦ 隐私说明：这里只显示「你」投递过的信笺与店长给你的回信。回信由服务端按账号隔离，其他客人无法查看，换设备用同手机号登录也能找回。'
+        :'✦ 隐私说明：这里只显示「你」投递过的信笺与店长给你的回信，其他客人的内容不会出现在你的视野。当前为本地演示级隔离，正式多人使用需服务端鉴权。');
     document.getElementById('whisperListFr').textContent=isOwner?'Toutes les lettres':'Mes lettres';
     document.getElementById('whisperListTitle').textContent=isOwner?'全部信笺（店长）':'我的信笺';
     var items=isOwner?S.whispers.slice().sort(function(a,b){return b.t-a.t;}):S.whispers.filter(function(w){return w.uid===myUid();}).sort(function(a,b){return b.t-a.t;});
@@ -1568,6 +1743,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     e.preventDefault();
     var nick=document.getElementById('w-nick').value.trim()||myNick();U().nick=nick;
     var body=document.getElementById('w-body').value.trim();if(!body)return;
+    if(BE){
+      if(needLogin())return;
+      beCall('m_send_whisper',{p_body:body},'信笺已悄悄递给店长，+1 🪶').then(function(){e.target.reset();}).catch(function(){});
+      return;
+    }
     S.whispers.unshift({id:'w'+Date.now(),uid:myUid(),no:myMemberNo(),nick:nick,body:body,t:Date.now(),reply:null});
     save();e.target.reset();addFeather(1,'写悄悄话');renderWhispers();toast('信笺已悄悄递给店长，+1 🪶');
   });
@@ -1589,6 +1769,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" type="submit">发送回信</button></div></form>');
     document.getElementById('wrForm').addEventListener('submit',function(ev){
       ev.preventDefault();var v=new FormData(ev.target).get('reply').trim();if(!v)return;
+      if(BE){beCall('mgr_reply_whisper',{p_whisper_id:w.id,p_body:v},'回信已送达，仅该客人可见').then(function(){closeModal();}).catch(function(){});return;}
       w.reply={body:v,t:Date.now()};save();closeModal();renderWhispers();toast('回信已送达，仅该客人可见');
     });
   }
@@ -1615,6 +1796,12 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     var u=U();
     if((u.feathers||0)<FEATHER_COST){toast('羽毛还不够哦，还差 '+(FEATHER_COST-(u.feathers||0))+' 根 🪶');return;}
     var d=null;DRINKS.forEach(function(x){if(x.id===selectedDrink)d=x;});
+    if(BE){
+      if(needLogin())return;
+      beCall('m_redeem',{p_drink:d.e+' '+d.n},'点单成功！店长现实中真的会请你喝这杯 ☕')
+        .then(function(){document.getElementById('o-note').value='';}).catch(function(){});
+      return;
+    }
     u.feathers-=FEATHER_COST;
     u.ledger.unshift({t:Date.now(),delta:-FEATHER_COST,reason:'点单 '+d.n+'（店长现实请客）'});
     S.orders.unshift({id:'o'+Date.now(),uid:myUid(),no:myMemberNo(),nick:myNick(),drink:d.e+' '+d.n,
@@ -1639,6 +1826,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   }
   document.getElementById('ownerOrderList').addEventListener('click',function(e){
     var b=e.target.closest('[data-odone]');if(!b)return;
+    if(BE){
+      var o=null;S.orders.forEach(function(x){if(x.id===b.dataset.odone)o=x;});
+      if(o)beCall('mgr_fulfill_order',{p_order_id:o.id,p_fulfilled:!o.done},'已更新点单状态').catch(function(){});
+      return;
+    }
     for(var i=0;i<S.orders.length;i++)if(S.orders[i].id===b.dataset.odone)S.orders[i].done=!S.orders[i].done;
     save();renderOrders();toast('已更新点单状态');
   });
@@ -1678,6 +1870,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     document.getElementById('mailForm').addEventListener('submit',function(ev){
       ev.preventDefault();var nick=document.getElementById('m-nick').value.trim()||myNick();U().nick=nick;
       var body=document.getElementById('m-body').value.trim();if(!body)return;
+      if(BE){
+        if(needLogin())return;
+        beCall('m_mailbox_msg',{p_body:body},'留言已投入留言箱 ✉').catch(function(){});
+        return;
+      }
       m.messages.push({uid:myUid(),no:myMemberNo(),nick:nick,body:body,t:Date.now()});
       save();renderMailbox();toast('留言已投入留言箱 ✉');
     });
@@ -1745,6 +1942,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     document.getElementById('recForm').addEventListener('submit',function(ev){
       ev.preventDefault();var f=new FormData(ev.target);
       var obj={date:f.get('date'),title:f.get('title').trim(),url:f.get('url').trim()};
+      if(BE){
+        if(idx>=0)obj.id=S.recordings[idx].id;
+        beCall('mgr_upsert_recording',{p_item:obj},'录播已保存').then(function(){closeModal();}).catch(function(){});
+        return;
+      }
       if(idx>=0)S.recordings[idx]=obj;else S.recordings.push(Object.assign({id:'r'+Date.now()},obj));
       save();closeModal();renderCalendar();toast('录播已保存');
     });
@@ -1752,6 +1954,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   document.getElementById('recList').addEventListener('click',function(e){
     if(!S.managerMode)return;
     var d=e.target.closest('[data-recdel]');if(!d)return;
+    if(BE){beCall('mgr_delete_recording',{p_id:d.dataset.recdel},'已删除该录播').catch(function(){});return;}
     for(var i=0;i<S.recordings.length;i++)if(S.recordings[i].id===d.dataset.recdel){S.recordings.splice(i,1);break;}
     save();renderCalendar();toast('已删除该录播');
   });
@@ -1780,7 +1983,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     var eb=document.getElementById('editCaptainBtn');
     if(eb)eb.addEventListener('click',captainModal);
     box.querySelectorAll('[data-capdel]').forEach(function(b){
-      b.addEventListener('click',function(){c.items.splice(parseInt(b.dataset.capdel,10),1);save();renderCaptain();});
+      b.addEventListener('click',function(){
+        var ci=parseInt(b.dataset.capdel,10);
+        if(BE){beCall('mgr_delete_captain_item',{p_id:c.items[ci].id}).catch(function(){});return;}
+        c.items.splice(ci,1);save();renderCaptain();
+      });
     });
   }
   function captainModal(){
@@ -1793,8 +2000,17 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" type="submit">保存</button></div></form>');
     document.getElementById('capForm').addEventListener('submit',function(ev){
       ev.preventDefault();var f=new FormData(ev.target);
-      c.month=f.get('month').trim();c.title=f.get('title').trim();c.note=f.get('note').trim();
+      var month=f.get('month').trim(),title=f.get('title').trim(),note=f.get('note').trim();
       var ni=document.getElementById('capNewItem').value.trim();
+      if(BE){
+        var cur=curSettings();
+        cur.captain={month:month,title:title,note:note};
+        beCall('mgr_set_settings',{p_settings:cur}).then(function(){
+          if(ni){var parts=ni.split('｜');return beCall('mgr_upsert_captain_item',{p_item:{title:parts[0].trim(),body:(parts[1]||'').trim(),sort:S.captain.items.length+1}});}
+        }).then(function(){closeModal();toast('舰长回馈已更新');}).catch(function(){});
+        return;
+      }
+      c.month=month;c.title=title;c.note=note;
       if(ni){var parts=ni.split('｜');c.items.push({t:parts[0].trim(),d:(parts[1]||'').trim()});}
       save();closeModal();renderCaptain();toast('舰长回馈已更新');
     });
@@ -1804,6 +2020,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   document.getElementById('checkinBtn').addEventListener('click',function(){
     var u=U();
     if(u.lastCheckin===todayStr()){toast('今天已经签到过啦，明天再来 🪶');return;}
+    if(BE){
+      if(needLogin())return;
+      beCall('m_checkin',{},'签到成功，+1 🪶 欢迎光临 Maison d’Aube').catch(function(){});
+      return;
+    }
     u.lastCheckin=todayStr();
     S.stats.today++;S.stats.total++;
     save();addFeather(1,'每日签到',true);renderHome();toast('签到成功，+1 🪶 欢迎光临 Maison d’Aube');
@@ -1830,16 +2051,26 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
         +'<span style="margin-left:auto;color:var(--rose);font-weight:700">🪶 '+(a.feathers||0)+'</span></div></div>';
     }).join(''):'<div class="empty"><span class="sym">No.</span>还没有会员注册，注册顺序即为编号顺序</div>';
   }
+  function curSettings(){
+    return {
+      mailbox:{open:!!(S.mailbox&&S.mailbox.open),title:(S.mailbox&&S.mailbox.title)||'',desc:(S.mailbox&&S.mailbox.desc)||''},
+      captain:{month:(S.captain&&S.captain.month)||'',title:(S.captain&&S.captain.title)||'',note:(S.captain&&S.captain.note)||''},
+      manualLive:(typeof S.manualLive==='undefined')?null:S.manualLive,
+      proxyUrl:S.proxyUrl||''
+    };
+  }
   document.getElementById('saveLiveSet').addEventListener('click',function(){
     S.proxyUrl=document.getElementById('setProxy').value.trim();
     var v=document.getElementById('setManualLive').value;
     S.manualLive=v==='auto'?null:(v==='true');
+    if(BE){beCall('mgr_set_settings',{p_settings:curSettings()},'开播设置已保存').then(function(){pollLive();}).catch(function(){});return;}
     save();renderLive();pollLive();toast('开播设置已保存');
   });
   document.getElementById('saveMailSet').addEventListener('click',function(){
     S.mailbox.open=document.getElementById('setMailOpen').value==='true';
     S.mailbox.title=document.getElementById('setMailTitle').value.trim();
     S.mailbox.desc=document.getElementById('setMailDesc').value.trim();
+    if(BE){beCall('mgr_set_settings',{p_settings:curSettings()},'留言箱设置已保存').catch(function(){});return;}
     save();renderMailbox();toast('留言箱设置已保存');
   });
   document.getElementById('exportDataBtn').addEventListener('click',function(){
@@ -1848,6 +2079,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     toast('已导出备份 JSON');
   });
   document.getElementById('resetDataBtn').addEventListener('click',function(){
+    if(BE){toast('后端模式下数据由服务端统一保存，无需重置；如需清空请在 Supabase 控制台操作');return;}
     openModal('<h3>恢复初始示例？</h3><div class="m-sub">当前浏览器里的留言、羽毛、设置都会被重置为示例数据，不可撤销。</div>'
       +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" id="confirmReset">确认重置</button></div>');
     document.getElementById('confirmReset').addEventListener('click',function(){S=defaults();save();closeModal();initAll();toast('已恢复初始示例');});
@@ -1857,6 +2089,14 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   var regCode=null,regPhone='';
   function sendCode(phone,labelEl){
     if(!/^1[3-9]\d{9}$/.test(phone)){toast('请输入正确的 11 位手机号');return false;}
+    if(BE){
+      rpc('request_code',{p_phone:phone}).then(function(code){
+        regCode=String(code);regPhone=phone;
+        if(labelEl)labelEl.textContent='演示验证码：'+regCode+'（服务端生成，无真实短信通道）';
+        toast('验证码已生成，见下方提示');
+      }).catch(function(e){toast('获取验证码失败：'+e.message);});
+      return true;
+    }
     regCode=String(Math.floor(100000+Math.random()*900000));
     regPhone=phone;
     if(labelEl)labelEl.textContent='演示验证码：'+regCode+'（本地生成，无真实短信）';
@@ -1878,9 +2118,12 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
         +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" id="logoutBtn">退出登录</button></div>'
         +'<p class="time" style="margin-top:10px">编号按注册顺序发放，退出后仍可用手机号登录找回羽毛、悄悄话与点单记录。</p>');
       document.getElementById('nickForm').addEventListener('submit',function(ev){
-        ev.preventDefault();a.nick=new FormData(ev.target).get('nick').trim();save();closeModal();initAll();toast('称呼已更新');
+        ev.preventDefault();var nn=new FormData(ev.target).get('nick').trim();
+        if(BE){beCall('m_set_nick',{p_nick:nn},'称呼已更新').then(function(){closeModal();}).catch(function(){});return;}
+        a.nick=nn;save();closeModal();initAll();toast('称呼已更新');
       });
       document.getElementById('logoutBtn').addEventListener('click',function(){
+        if(BE){SESS=null;saveSess();closeModal();refreshSnap('已退出登录，回到访客身份');return;}
         S.currentAccount=null;S.profile.nick=S.guest.nick;S.profile.uid=S.guest.uid;
         S.managerMode=false;save();closeModal();initAll();toast('已退出登录，回到访客身份');
       });
@@ -1911,6 +2154,13 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
         var code=document.getElementById('regCode').value.trim();
         if(!/^1[3-9]\d{9}$/.test(phone)){toast('请输入正确的 11 位手机号');return;}
         if(!regCode||code!==regCode||phone!==regPhone){toast('验证码不正确或已过期，请重新获取');return;}
+        if(BE){
+          rpc('auth_member',{p_phone:phone,p_code:code,p_nick:nick}).then(function(res){
+            applyResult(res,'注册成功！你是 '+res.no+' 位常客');
+            closeModal();
+          }).catch(function(e){toast('注册失败：'+e.message);});
+          return;
+        }
         for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].phone===phone){toast('该手机号已注册，请直接登录');return;}
         var no=S.accounts.length+1;
         var newAcc={no:no,phone:phone,nick:nick||'常客 No.'+String(no).padStart(4,'0'),uid:uid(),regTime:Date.now(),
@@ -1937,6 +2187,13 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
         var phone=document.getElementById('loginPhone').value.trim();
         var code=document.getElementById('loginCode').value.trim();
         if(!regCode||code!==regCode||phone!==regPhone){toast('验证码不正确或已过期，请重新获取');return;}
+        if(BE){
+          rpc('auth_member',{p_phone:phone,p_code:code}).then(function(res){
+            applyResult(res,'欢迎回来，'+res.nick+'（'+res.no+'）');
+            closeModal();
+          }).catch(function(e){toast('登录失败：'+e.message);});
+          return;
+        }
         var found=null;
         for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].phone===phone){found=S.accounts[i];break;}
         if(!found){toast('该手机号尚未注册，请先注册');return;}
@@ -1967,6 +2224,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       openModal('<h3>退出店长模式？</h3><div class="m-sub">退出后编辑与私密管理入口会隐藏。</div>'
         +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" id="doLogout">退出</button></div>');
       document.getElementById('doLogout').addEventListener('click',function(){
+        if(BE){SESS=null;saveSess();closeModal();refreshSnap('已退出店长模式');return;}
         S.managerMode=false;save();closeModal();initAll();toast('已退出店长模式');
       });
       return;
@@ -1977,7 +2235,15 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       +'<p class="time" style="margin-top:12px">初始口令见交付说明（源码中 MANAGER_PASS 可自行修改）。</p>');
     document.getElementById('passForm').addEventListener('submit',function(ev){
       ev.preventDefault();
-      if(new FormData(ev.target).get('pass').trim()===MANAGER_PASS){
+      var pass=new FormData(ev.target).get('pass').trim();
+      if(BE){
+        rpc('manager_login',{p_pass:pass}).then(function(res){
+          applyResult(res,'欢迎回来，店长 ✦');
+          closeModal();go('settings');
+        }).catch(function(e){toast('口令不正确：'+e.message);});
+        return;
+      }
+      if(pass===MANAGER_PASS){
         S.managerMode=true;save();closeModal();initAll();go('settings');toast('欢迎回来，店长 ✦');
       }else{toast('口令不正确，请重试');}
     });
@@ -2147,7 +2413,17 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     refreshFeatherUI();
     renderLive();
   }
-  initAll();
+  if(BE){
+    rpc('get_snapshot',{p_token:tok()}).then(function(s){
+      if(s&&s.ok)applySnap(s);
+      else initAll();
+    }).catch(function(e){
+      toast('云端连接失败，暂用本地数据：'+e.message);
+      initAll();
+    });
+  }else{
+    initAll();
+  }
 })();
 </script>
 
