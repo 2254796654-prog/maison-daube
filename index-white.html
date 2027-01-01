@@ -3,6 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// 页面完整性自检：若 HTML 传输被中途截断导致主脚本未执行完，自动重载一次
+(function(){
+  window.__AUBE_BOOT_TRIES=(function(){try{return parseInt(sessionStorage.getItem('aube_boot_tries')||'0',10)||0;}catch(e){return 0;}})();
+  addEventListener('load',function(){
+    setTimeout(function(){
+      if(!window.__AUBE_READY__&&window.__AUBE_BOOT_TRIES<3){
+        try{sessionStorage.setItem('aube_boot_tries',String(window.__AUBE_BOOT_TRIES+1));}catch(e){}
+        location.reload();
+      }else{
+        try{sessionStorage.removeItem('aube_boot_tries');}catch(e){}
+      }
+    },1500);
+  });
+})();
+</script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3375,7 +3391,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
         if(tries<MAX_TRIES-1&&/load failed|failed to fetch|network|timeout|fetch/i.test(msg)){
           tries++;setTimeout(load,600*tries);return;
         }
-        toast('云端连接失败，暂用本地数据：'+msg);
+        toast('云端连接失败，暂用本地数据：'+msg+'（可下拉刷新重试）');
         initAll();
       });
     }
@@ -3608,6 +3624,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     });
   })();
 
+  window.__AUBE_READY__=true;
   bootCloud();
 })();
 </script>
