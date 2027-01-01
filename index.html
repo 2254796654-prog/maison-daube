@@ -680,6 +680,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       </div>
     </button>
     <div class="top-spacer"></div>
+    <button class="btn btn-sm btn-ghost" id="musicBtn" type="button" title="开启 / 关闭背景音乐">♪ 音乐</button>
     <button class="btn btn-sm btn-ghost" id="themeBtn" type="button" title="切换黑金 / 白色主题">◐ 白色</button>
     <button class="btn btn-sm btn-ghost" id="topHallBtn" type="button">全部栏目</button>
     <button class="live-pill" id="livePill" type="button" title="点击查看开播状态详情">
@@ -771,6 +772,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
                 <a class="ht-btn" href="https://live.bilibili.com/1796122241" target="_blank" rel="noopener">▶ 直播间</a>
                 <button class="ht-btn" data-ht="manager" type="button">✦ 店长入口</button>
                 <button class="ht-btn" data-ht="theme" type="button">◐ 切换主题</button>
+                <button class="ht-btn" data-ht="music" type="button">♪ 背景音乐</button>
                 <button class="ht-btn" data-ht="account" type="button">☕ 注册 / 登录</button>
               </div>
             </div>
@@ -2522,7 +2524,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   // 门厅快捷工具（复用顶栏对应按钮的点击逻辑）
   document.querySelectorAll('.hall-tools [data-ht]').forEach(function(b){
     b.addEventListener('click',function(){
-      var map={manager:'managerBtn',theme:'themeBtn',account:'accountBtn'};
+      var map={manager:'managerBtn',theme:'themeBtn',music:'musicBtn',account:'accountBtn'};
       var el=document.getElementById(map[b.dataset.ht]);
       if(el)el.click();
     });
@@ -2671,6 +2673,119 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       initAll();
     });
   }
+  /* ---------- 优雅纯音乐 + 操作效果音（Web Audio 合成，零外部依赖） ---------- */
+  var MUSIC_KEY='aube_music_v1';
+  var musicOn=(function(){try{return localStorage.getItem(MUSIC_KEY)!=='off';}catch(e){return true;}})();
+  var AC=null,musicGain=null,sfxGain=null,bgmTimer=null,bgmStep=0,audioReady=false;
+
+  function ensureAudio(){
+    if(AC)return AC;
+    var Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return null;
+    AC=new Ctx();
+    musicGain=AC.createGain();musicGain.gain.value=0;musicGain.connect(AC.destination);
+    sfxGain=AC.createGain();sfxGain.gain.value=0.16;sfxGain.connect(AC.destination);
+    audioReady=true;
+    return AC;
+  }
+  // 柔和钢琴/钟琴音色：基频 + 泛音，指数衰减包络
+  function note(freq,start,dur,vol,dest){
+    if(!AC)return;
+    var g=AC.createGain(),o=AC.createOscillator(),o2=AC.createOscillator();
+    o.type='sine';o.frequency.value=freq;
+    o2.type='triangle';o2.frequency.value=freq*2;
+    var g2=AC.createGain();g2.gain.value=0.14;
+    g.gain.setValueAtTime(0.0001,start);
+    g.gain.exponentialRampToValueAtTime(vol,start+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(dest||musicGain);
+    o.start(start);o2.start(start);o.stop(start+dur+0.05);o2.stop(start+dur+0.05);
+  }
+  // 优雅循环：Cmaj7 → Am7 → Fmaj7 → G6 的慢速琶音（法式沙龙感）
+  var BGM_SEQ=[
+    [261.63,329.63,392.00,493.88,392.00,329.63], // Cmaj7
+    [220.00,261.63,329.63,392.00,329.63,261.63], // Am7
+    [174.61,220.00,261.63,329.63,261.63,220.00], // Fmaj7
+    [196.00,246.94,293.66,392.00,293.66,246.94]  // G6
+  ];
+  function scheduleBgm(){
+    if(!AC||!musicOn)return;
+    if(AC.state==='suspended')AC.resume();
+    var bar=Math.floor(bgmStep/6)%4, beat=bgmStep%6;
+    var chord=BGM_SEQ[bar],t=AC.currentTime+0.02;
+    note(chord[beat],t,2.6,0.12);
+    if(beat===0)note(chord[0]/2,t,3.8,0.07); // 低音铺底
+    bgmStep++;
+    if(bgmStep>=24)bgmStep=0;
+  }
+  function startBgm(){
+    if(!ensureAudio())return;
+    if(AC.state==='suspended')AC.resume();
+    musicGain.gain.cancelScheduledValues(AC.currentTime);
+    musicGain.gain.setTargetAtTime(0.5,AC.currentTime,0.4);
+    if(bgmTimer)return;
+    scheduleBgm();
+    bgmTimer=setInterval(scheduleBgm,720);
+  }
+  function stopBgm(){
+    if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+    if(musicGain&&AC)musicGain.gain.setTargetAtTime(0.0001,AC.currentTime,0.25);
+  }
+  // 操作效果音：轻触 / 成功 / 翻牌
+  function sfx(kind){
+    if(!audioReady||!AC)return;
+    if(AC.state==='suspended')AC.resume();
+    var t=AC.currentTime;
+    if(kind==='success'){
+      note(523.25,t,0.28,0.5,sfxGain);
+      note(659.25,t+0.09,0.34,0.45,sfxGain);
+    }else if(kind==='flip'){
+      note(440,t,0.16,0.35,sfxGain);
+      note(587.33,t+0.06,0.22,0.3,sfxGain);
+    }else{
+      note(587.33,t,0.12,0.28,sfxGain); // click 轻叮
+    }
+  }
+  function updateMusicBtn(){
+    var b=document.getElementById('musicBtn');
+    if(b)b.textContent=musicOn?'♪ 音乐开':'♪ 音乐关';
+    document.querySelectorAll('.hall-tools [data-ht="music"]').forEach(function(el){
+      el.textContent=musicOn?'♪ 关闭音乐':'♪ 开启音乐';
+    });
+  }
+  function toggleMusic(){
+    musicOn=!musicOn;
+    try{localStorage.setItem(MUSIC_KEY,musicOn?'on':'off');}catch(e){}
+    if(musicOn)startBgm();else stopBgm();
+    updateMusicBtn();
+    sfx('click');
+  }
+  document.getElementById('musicBtn').addEventListener('click',toggleMusic);
+  updateMusicBtn();
+
+  // 首次用户手势后启动背景音乐（浏览器自动播放策略要求）
+  function firstGesture(){
+    if(musicOn){ensureAudio();startBgm();}
+    window.removeEventListener('pointerdown',firstGesture);
+    window.removeEventListener('keydown',firstGesture);
+  }
+  window.addEventListener('pointerdown',firstGesture,{passive:true});
+  window.addEventListener('keydown',firstGesture);
+
+  // 全局操作效果音（事件委托，覆盖按钮 / 门厅卡 / 底部栏 / 快捷入口 / 翻牌）
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.closest('#musicBtn')||t.closest('[data-ht="music"]'))return; // 开关自带音效
+    if(t.closest('.flip-card,.mail-card,.mc-inner,[data-flip]')){sfx('flip');return;}
+    if(t.closest('button,.btn,.hall-card,.m-tabbar .mt-item,.h3-orb,.bh-enter,.ht-btn,a.action,a[data-go]'))sfx('click');
+  });
+  // 成功类提示音（签到 / 发帖 / 回帖 / 点赞 / 点单 / 注册）
+  var _toast=toast;
+  toast=function(msg){
+    if(/成功|已签到|欢迎光临|已生成|请喝一杯|点单成功|发布成功|回帖成功|投递|信笺已|留言已|欢迎回来|\+1/.test(String(msg)))sfx('success');
+    return _toast.apply(null,arguments);
+  };
+
   bootCloud();
 })();
 </script>
