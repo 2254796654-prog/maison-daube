@@ -124,7 +124,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .side-foot{padding:14px 12px 0;margin-top:8px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3);line-height:1.9}
 
 .stage{
-  flex:1;overflow-y:auto;position:relative;
+  flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column;
   background:
     radial-gradient(ellipse 70% 42% at 50% -6%,rgba(201,168,106,.09),transparent 72%),
     radial-gradient(ellipse 46% 34% at 96% 14%,rgba(201,141,132,.06),transparent 70%),
@@ -401,9 +401,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hidden{display:none!important}
 
 /* ============ 迎宾舞台首页（黑金 · 参考图风格） ============ */
-.stage-inner.home-mode{max-width:none;padding:0;margin:0}
+.stage-inner.home-mode{max-width:none;padding:0;margin:0;flex:1 1 auto;display:flex;flex-direction:column}
+.stage-inner.home-mode>.view.active{flex:1 1 auto;display:flex;flex-direction:column}
 .hero3d{
-  position:relative;width:100%;height:calc(100vh - 60px);height:calc(100svh - 60px);min-height:560px;
+  position:relative;width:100%;flex:1 1 auto;min-height:560px;
   overflow:hidden;color:#f0eadc;
   background:radial-gradient(ellipse at 60% 42%,#1e1914 0%,#0b0a09 52%,#050505 100%);
 }
@@ -840,7 +841,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   .hall-head h2{font-size:26px}
 
   /* 首页：logo 与入口在竖屏重新排布，避免与圆形快捷入口重叠 */
-  .hero3d{height:calc(100dvh - 52px - 58px - env(safe-area-inset-bottom,0px));min-height:460px}
+  .hero3d{height:100%;min-height:460px}
   .bh-logo{height:64px;top:16px;left:18px}
   .bh-center{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
   .bh-enter{font-size:15px;padding:13px 28px}
