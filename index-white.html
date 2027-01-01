@@ -865,10 +865,35 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+/* ============ 顶栏可收放交互 ============ */
+.topbar{
+  max-height:200px;overflow:hidden;
+  transition:max-height .38s cubic-bezier(.2,.7,.2,1),padding .38s ease,opacity .28s ease,border-color .28s;
+}
+body.topbar-collapsed .topbar{
+  max-height:0;min-height:0;padding-top:0;padding-bottom:0;opacity:0;border-bottom-color:transparent;border-bottom-width:0;pointer-events:none;
+}
+/* 手机端悬浮展开按钮 */
+.top-toggle-btn{
+  display:none;position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:140;
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--gold-l);
+  background:var(--paper);color:var(--gold);font-size:18px;cursor:pointer;
+  box-shadow:0 4px 18px rgba(0,0,0,.22);align-items:center;justify-content:center;
+  transition:transform .25s,opacity .25s;
+}
+body.on-home .top-toggle-btn{background:rgba(12,11,10,.85);border-color:rgba(201,168,106,.45);color:#e6cf9d}
+body.theme-light.on-home .top-toggle-btn{background:rgba(255,253,249,.92);border-color:#e6e0d6;color:#9b7b4c}
+body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
+@media (max-width:680px){
+  .top-toggle-btn{display:flex}
+  body:not(.topbar-collapsed) .top-toggle-btn{opacity:0;pointer-events:none}
+}
 </style>
 </head>
 <body class="theme-light">
 <div class="app">
+  <!-- 顶栏收放触发按钮（手机端点击弹出） -->
+  <button class="top-toggle-btn" id="topToggleBtn" type="button" title="展开 / 收起顶栏" aria-label="展开或收起顶栏">☰</button>
   <!-- 顶栏 -->
   <header class="topbar">
     <button id="homeBrand" type="button" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px" title="返回主页">
@@ -3174,6 +3199,46 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     if(/成功|已签到|欢迎光临|已生成|请喝一杯|点单成功|发布成功|回帖成功|投递|信笺已|留言已|欢迎回来|\+1/.test(String(msg)))sfx('success');
     return _toast.apply(null,arguments);
   };
+
+  /* ---------- 顶栏可收放交互（桌面鼠标移动 / 手机点击弹出） ---------- */
+  (function(){
+    var toggleBtn=document.getElementById('topToggleBtn'),topbar=document.querySelector('.topbar');
+    if(!toggleBtn||!topbar)return;
+    var collapsed=false,hideTimer=null;
+    function setCollapsed(c){
+      collapsed=c;
+      document.body.classList.toggle('topbar-collapsed',c);
+      toggleBtn.textContent=c?'☰':'✕';
+    }
+    function isMobile(){return matchMedia('(max-width:680px)').matches;}
+    function isFinePointer(){return matchMedia('(hover:hover) and (pointer:fine)').matches;}
+    // 手机端默认收起，桌面端默认展开
+    setCollapsed(isMobile());
+    // 手机端：点击悬浮按钮弹出 / 收起
+    toggleBtn.addEventListener('click',function(){setCollapsed(!collapsed);});
+    // 手机端：点击顶栏内任意操作后自动收起（展开态下）
+    topbar.addEventListener('click',function(e){
+      if(isMobile()&&!collapsed&&e.target.closest('button,a'))setTimeout(function(){setCollapsed(true);},180);
+    });
+    // 桌面端：鼠标靠近屏幕顶部展开，离开顶栏后延时收起
+    var REVEAL_Y=28,HIDE_DELAY=1400;
+    document.addEventListener('mousemove',function(e){
+      if(!isFinePointer()||isMobile())return;
+      var inTop=e.clientY<=REVEAL_Y||topbar.contains(e.target);
+      if(inTop){
+        if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}
+        if(collapsed)setCollapsed(false);
+      }else if(!collapsed&&!hideTimer){
+        hideTimer=setTimeout(function(){hideTimer=null;if(!isMobile())setCollapsed(true);},HIDE_DELAY);
+      }
+    });
+    // 视口在桌面/手机间切换时重置默认态
+    var wasMobile=isMobile();
+    addEventListener('resize',function(){
+      var m=isMobile();
+      if(m!==wasMobile){wasMobile=m;if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}setCollapsed(m);}
+    });
+  })();
 
   bootCloud();
 })();
