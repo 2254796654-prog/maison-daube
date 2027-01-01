@@ -2506,17 +2506,27 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     refreshFeatherUI();
     renderLive();
   }
-  if(BE){
+  function bootCloud(){
+    if(!BE){initAll();return;}
     rpc('get_snapshot',{p_token:tok()}).then(function(s){
       if(s&&s.ok)applySnap(s);
       else initAll();
     }).catch(function(e){
-      toast('云端连接失败，暂用本地数据：'+e.message);
+      var msg=String(e&&e.message||'');
+      // 云端账号被清空 / 会话失效：清除本地旧登录态，以访客身份重新拉取云端快照
+      if(/会话已失效|未登录|session|token/i.test(msg)&&tok()){
+        SESS=null;saveSess();
+        rpc('get_snapshot',{p_token:null}).then(function(s){
+          if(s&&s.ok){applySnap(s);toast('登录状态已失效，已回到访客身份');}
+          else initAll();
+        }).catch(function(){initAll();});
+        return;
+      }
+      toast('云端连接失败，暂用本地数据：'+msg);
       initAll();
     });
-  }else{
-    initAll();
   }
+  bootCloud();
 })();
 </script>
 
