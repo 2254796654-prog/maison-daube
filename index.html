@@ -1313,7 +1313,10 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       ledger:[],
       stats:{today:0,total:2346},
       program:[
+        {day:'周一',en:'MON',time:'待定',title:'店长休整 · 节目待定',sub:'本周排班待更新，敬请留意店内公告',tag:'待定'},
+        {day:'周二',en:'TUE',time:'待定',title:'节目待定',sub:'本周场次筹备中，店长确认后公布',tag:'待定'},
         {day:'周三',en:'WED',time:'20:00',title:'杂谈回 ·「年末感谢祭：碎碎念大清算」',sub:'热红酒风味拿铁配 2026 年的坑与糖',tag:'杂谈'},
+        {day:'周四',en:'THU',time:'待定',title:'节目待定',sub:'本周场次筹备中，店长确认后公布',tag:'待定'},
         {day:'周五',en:'FRI',time:'21:00',title:'歌回 ·「冬夜点歌台：你点我唱」',sub:'点歌券优先兑换，安可曲由店内投票决定',tag:'歌回'},
         {day:'周六',en:'SAT',time:'14:00',title:'游戏回 ·「一人恐怖游戏挑战」',sub:'弹幕护体计划正式启动',tag:'游戏回'},
         {day:'周日',en:'SUN',time:'19:00',title:'创作回 ·「给店长画一套新年新衣」',sub:'采纳的设定会挂进 Maison d’Aube 的画廊',tag:'绘图杂谈'}
@@ -1548,7 +1551,10 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   function renderProgram(){
     document.getElementById('addProgramBtn').classList.toggle('hidden',!S.managerMode);
     var box=document.getElementById('programList');
-    box.innerHTML=S.program.length?S.program.map(function(p,i){
+    var DAYORD={'周一':1,'周二':2,'周三':3,'周四':4,'周五':5,'周六':6,'周日':7};
+    var list=S.program.map(function(p,idx){return {p:p,idx:idx};}).sort(function(a,b){return (DAYORD[a.p.day]||9)-(DAYORD[b.p.day]||9);});
+    box.innerHTML=list.length?list.map(function(o){
+      var p=o.p,i=o.idx;
       return '<div class="program-row">'
         +'<div class="p-day"><div class="cn">'+esc(p.day)+'</div><div class="en">'+esc(p.en||'')+'</div></div>'
         +'<div class="p-main"><div class="p-title">'+esc(p.title)+' <span class="chip">'+esc(p.tag||'直播')+'</span></div>'
