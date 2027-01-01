@@ -973,7 +973,13 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
               <div class="rule"><div class="r-n">+1</div><div class="r-d">投递鉴赏视频</div></div>
               <div class="rule"><div class="r-n">+1</div><div class="r-d">写悄悄话</div></div>
             </div>
-            <p class="time" style="margin:12px 0 0">＊ 每日积分获取设有上限，防止刷分；羽毛与兑换记录保存在本机浏览器。</p>
+            <div id="dailyCapBox" style="margin-top:12px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:5px">
+                <span>今日活跃已获取</span><span id="dailyCapTxt">0 / 10 🪶</span>
+              </div>
+              <div class="progress-track" style="height:6px;margin:0"><div class="progress-fill" id="dailyCapBar" style="width:0%"></div></div>
+            </div>
+            <p class="time" style="margin:10px 0 0">＊ 每日活跃积分上限 <b id="dailyCapNum">10</b> 根，防止刷分（每日签到 +1 另计、不占上限）；羽毛与兑换记录随账户云端同步。</p>
           </div>
           <div class="card">
             <h3 class="card-title"><span class="fr">Historique</span> 羽毛流水</h3>
@@ -1106,8 +1112,9 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   var BILI_LIVE='https://live.bilibili.com/1796122241';
   var MID='3747582746562151';
   var DIRECT_API='https://api.live.bilibili.com/room/v1/Room/getRoomInfoOld?mid='+MID;
-  var MANAGER_PASS='070844'; // 店长口令（本地演示模式；后端模式以 Supabase 为准）
+  var MANAGER_PASS='070844'; // 店长口令（本地演示模式；后端模式以云端为准）
   var FEATHER_COST=150;
+  var DAILY_FEATHER_CAP=10;  // 每日活跃积分上限（签到 +1 另计，不占上限；云端 m_add_feather cap 同为 10）
   var DATA_KEY='aube_maison_v1';
 
   /* ===== 线上同步配置（默认已接入腾讯云 CloudBase PG）=====
@@ -1386,7 +1393,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   function addFeather(n,reason,bypass){
     var u=U();
     if(u.dailyDate!==todayStr()){u.dailyDate=todayStr();u.dailyEarn=0;}
-    if(n>0&&!bypass&&u.dailyEarn>=10){toast('今日活跃积分已达上限，明天再来吧 🪶');return false;}
+    if(n>0&&!bypass&&u.dailyEarn>=DAILY_FEATHER_CAP){toast('今日活跃积分已达上限（'+DAILY_FEATHER_CAP+' 根），明天再来吧 🪶');return false;}
     u.feathers+=n;
     if(n>0&&!bypass)u.dailyEarn+=n;
     u.ledger.unshift({t:Date.now(),delta:n,reason:reason});
@@ -1406,6 +1413,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     var btn=document.getElementById('checkinBtn');
     btn.disabled=(u.lastCheckin===todayStr());
     btn.textContent=u.lastCheckin===todayStr()?'✓ 今日已签到':'🪶 每日签到 +1';
+    var earn=u.dailyDate===todayStr()?(u.dailyEarn||0):0;
+    var capTxt=document.getElementById('dailyCapTxt'),capBar=document.getElementById('dailyCapBar'),capNum=document.getElementById('dailyCapNum');
+    if(capTxt)capTxt.textContent=earn+' / '+DAILY_FEATHER_CAP+' 🪶'+(earn>=DAILY_FEATHER_CAP?' · 已达上限':'');
+    if(capBar)capBar.style.width=Math.min(100,earn/DAILY_FEATHER_CAP*100)+'%';
+    if(capNum)capNum.textContent=DAILY_FEATHER_CAP;
     var led=document.getElementById('ledgerList');
     led.innerHTML=u.ledger.length?u.ledger.slice(0,30).map(function(x){
       return '<div class="ledger-row"><span>'+esc(x.reason)+' <span class="time">· '+timeAgo(x.t)+'</span></span><span class="'+(x.delta>0?'plus':'minus')+'">'+(x.delta>0?'+':'')+x.delta+' 🪶</span></div>';
