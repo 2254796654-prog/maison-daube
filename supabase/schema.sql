@@ -146,6 +146,35 @@ create table if not exists captain_items (
   sort  int default 0
 );
 
+-- 11. 礼物收货地址（粉丝自填，店长看全部）
+create table if not exists gift_addresses (
+  id         text primary key,
+  member_id  uuid,
+  nick       text not null default '',
+  no         text not null default '',
+  gift_type  text not null,           -- 舰长礼物 / 抽奖礼物 / 提督礼物 / 总督礼物
+  receiver   text not null,           -- 收货人
+  phone      text not null,           -- 联系电话
+  address    text not null,           -- 收货地址
+  note       text not null default '',-- 备注
+  created_at timestamptz not null default now()
+);
+
+-- 12. 观测角（店长录入：粉丝牌排名 / 每月大航海）
+create table if not exists obs_records (
+  id         text primary key,
+  kind       text not null,           -- badge（粉丝牌排名） / voyage（每月大航海）
+  month      text not null default '',-- YYYY-MM，按归月分组
+  rank       int not null default 0,  -- 排名（粉丝牌从高到低）
+  nick       text not null,
+  no         text not null default '',
+  level      text not null default '',-- 粉丝牌等级 / 大航海身份（舰长/提督/总督）
+  val        text not null default '',-- 补充数值（粉丝牌等级数字 / 消费或时长）
+  note       text not null default '',
+  sort       int not null default 0,
+  created_at timestamptz not null default now()
+);
+
 -- 10. 全员启用 RLS，不对 anon / authenticated 直接开放任何表
 alter table app_config        enable row level security;
 alter table members           enable row level security;
@@ -162,6 +191,8 @@ alter table programs          enable row level security;
 alter table journal           enable row level security;
 alter table recordings        enable row level security;
 alter table captain_items     enable row level security;
+alter table gift_addresses    enable row level security;
+alter table obs_records       enable row level security;
 
 -- ============================================================================
 -- 内部辅助函数
@@ -271,7 +302,25 @@ returns jsonb language plpgsql security definer set search_path = public as $$
                 'badge',rn.is_manager,'body',rn.body,'imgs',rn.imgs,'videos',rn.videos,'t',extract(epoch from rn.created_at)*1000) order by rn.created_at)
               from replies rn where rn.thread_id = t.id),'[]'::jsonb))
         order by created_at desc) from threads t),'[]'::jsonb),
-      'stats', jsonb_build_object('today', (select count(*) from members where last_checkin = _today()), 'total', 2346 + (select count(*) from members))
+      'stats', jsonb_build_object('today', (select count(*) from members where last_checkin = _today()), 'total', 2346 + (select count(*) from members)),
+      'giftAddresses', coalesce((select jsonb_agg(jsonb_build_object(
+          'id',ga.id,'uid',case when ga.member_id is not null then 'm'||ga.member_id::text else 'guest' end,
+          'no',ga.no,'nick',ga.nick,'giftType',ga.gift_type,'receiver',ga.receiver,'phone',ga.phone,
+          'address',ga.address,'note',ga.note,'t',extract(epoch from ga.created_at)*1000) order by ga.created_at desc)
+        from gift_addresses ga where is_mgr or ga.member_id = mid),'[]'::jsonb),
+      'observatory', jsonb_build_object(
+        'badges', coalesce((select jsonb_agg(jsonb_build_object('id',id,'rank',rank,'nick',nick,'no',no,'level',level,'val',val,'note',note,'month',month)
+          order by rank asc, sort asc, id) from obs_records where kind='badge'),'[]'::jsonb),
+        'voyages', coalesce((select jsonb_agg(jsonb_build_object('id',id,'month',month,'rank',rank,'nick',nick,'no',no,'level',level,'val',val,'note',note)
+          order by month desc, sort asc, id) from obs_records where kind='voyage'),'[]'::jsonb),
+        'topSpend', coalesce((select jsonb_agg(jsonb_build_object('uid','m'||o.member_id::text,'no','No.'||lpad(mb.no::text,4,'0'),'nick',mb.nick,'spent',o.spent)
+          order by o.spent desc, o.member_id) from (
+            select member_id, sum(spent)::int as spent from orders
+            where to_char(created_at at time zone 'utc','YYYY-MM') = to_char(now() at time zone 'utc','YYYY-MM')
+            group by member_id order by spent desc limit 10
+          ) o join members mb on mb.id = o.member_id),'[]'::jsonb),
+        'month', to_char(now() at time zone 'utc','YYYY-MM')
+      )
     );
     if is_mgr then
       res := res || jsonb_build_object('roster', coalesce((
@@ -648,6 +697,79 @@ language plpgsql security definer set search_path = public as $$
 begin perform _require_manager(p_token); delete from mailbox_messages where id=p_msg_id; return _snapshot(p_token); end;
 $$;
 
+
+-- ============================================================================
+-- 礼物收货地址（粉丝自填，店长看全部）
+-- ============================================================================
+create or replace function m_save_gift_address(
+  p_token text, p_gift_type text, p_receiver text, p_phone text,
+  p_address text, p_note text default '', p_id text default null
+) returns jsonb
+language plpgsql security definer set search_path = public as $$
+  declare m members; gid text;
+  begin
+    select * into m from _me(p_token);
+    if p_gift_type not in ('舰长礼物','抽奖礼物','提督礼物','总督礼物') then
+      raise exception '请选择有效的礼物类型';
+    end if;
+    if nullif(trim(p_receiver),'') is null or nullif(trim(p_phone),'') is null or nullif(trim(p_address),'') is null then
+      raise exception '收货人、联系电话、收货地址均为必填';
+    end if;
+    if p_id is not null and p_id <> '' then
+      update gift_addresses set gift_type=p_gift_type, receiver=trim(p_receiver), phone=trim(p_phone),
+        address=trim(p_address), note=coalesce(p_note,'')
+      where id=p_id and member_id=m.id;
+      if not found then raise exception '只能修改自己填写的地址'; end if;
+      gid := p_id;
+    else
+      gid := 'ga'||gen_random_uuid()::text;
+      insert into gift_addresses(id,member_id,nick,no,gift_type,receiver,phone,address,note)
+        values (gid,m.id,m.nick,'No.'||lpad(m.no::text,4,'0'),p_gift_type,trim(p_receiver),trim(p_phone),trim(p_address),coalesce(p_note,''));
+    end if;
+    return jsonb_build_object('ok',true,'snapshot',_snapshot(p_token));
+  end;
+$$;
+
+create or replace function m_delete_gift_address(p_token text, p_id text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+  declare a record;
+  begin
+    select * into a from _actor(p_token);
+    delete from gift_addresses where id=p_id and (a.is_manager or member_id=a.member_id);
+    return jsonb_build_object('ok',true,'snapshot',_snapshot(p_token));
+  end;
+$$;
+
+-- ============================================================================
+-- 观测角（店长录入：粉丝牌排名 / 每月大航海）
+-- ============================================================================
+create or replace function mgr_upsert_obs(p_token text, p_item jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+  declare v_id text;
+  begin
+    perform _require_manager(p_token);
+    v_id := coalesce(nullif(p_item->>'id',''), 'ob'||gen_random_uuid()::text);
+    insert into obs_records(id,kind,month,rank,nick,no,level,val,note,sort)
+      values (v_id, coalesce(p_item->>'kind','badge'), coalesce(p_item->>'month',to_char(now() at time zone 'utc','YYYY-MM')),
+        coalesce((p_item->>'rank')::int,0), coalesce(p_item->>'nick',''), coalesce(p_item->>'no',''),
+        coalesce(p_item->>'level',''), coalesce(p_item->>'val',''), coalesce(p_item->>'note',''),
+        coalesce((p_item->>'sort')::int,0))
+    on conflict (id) do update set
+      kind=excluded.kind, month=excluded.month, rank=excluded.rank, nick=excluded.nick, no=excluded.no,
+      level=excluded.level, val=excluded.val, note=excluded.note, sort=excluded.sort;
+    return _snapshot(p_token);
+  end;
+$$;
+
+create or replace function mgr_delete_obs(p_token text, p_id text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform _require_manager(p_token);
+  delete from obs_records where id=p_id;
+  return _snapshot(p_token);
+end;
+$$;
+
 -- ============================================================================
 -- 授权：仅允许 anon / authenticated 调用上述 RPC；数据表本身无直接访问策略
 -- ============================================================================
@@ -665,7 +787,8 @@ begin
         'm_delete_thread','m_delete_reply','m_submit_video','m_send_whisper','m_mailbox_msg','m_redeem',
         'mgr_set_settings','mgr_upsert_program','mgr_delete_program','mgr_upsert_journal','mgr_delete_journal',
         'mgr_upsert_recording','mgr_delete_recording','mgr_upsert_captain_item','mgr_delete_captain_item',
-        'mgr_reply_whisper','mgr_fulfill_order','mgr_delete_video','mgr_delete_mailbox_msg'
+        'mgr_reply_whisper','mgr_fulfill_order','mgr_delete_video','mgr_delete_mailbox_msg',
+        'm_save_gift_address','m_delete_gift_address','mgr_upsert_obs','mgr_delete_obs'
       )
   loop
     execute 'revoke all on function ' || r.sig || ' from public';
@@ -711,6 +834,10 @@ grant execute on function mgr_reply_whisper(text,text,text) to anon, authenticat
 grant execute on function mgr_fulfill_order(text,text,boolean) to anon, authenticated;
 grant execute on function mgr_delete_video(text,text) to anon, authenticated;
 grant execute on function mgr_delete_mailbox_msg(text,text) to anon, authenticated;
+grant execute on function m_save_gift_address(text,text,text,text,text,text,text) to anon, authenticated;
+grant execute on function m_delete_gift_address(text,text) to anon, authenticated;
+grant execute on function mgr_upsert_obs(text,jsonb) to anon, authenticated;
+grant execute on function mgr_delete_obs(text,text) to anon, authenticated;
 
 -- ============================================================================
 -- Storage：公开媒体桶 forum-media（论坛图片 / 视频）
