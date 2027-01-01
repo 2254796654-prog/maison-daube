@@ -561,11 +561,11 @@ $$;
 
 create or replace function mgr_upsert_program(p_token text, p_item jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
-  declare id text := coalesce(p_item->>'id','pg'||gen_random_uuid()::text);
+  declare v_id text := coalesce(p_item->>'id','pg'||gen_random_uuid()::text);
   begin
     perform _require_manager(p_token);
     insert into programs(id,day,"en",time,title,sub,tag,sort)
-      values (id,p_item->>'day',p_item->>'en',p_item->>'time',p_item->>'title',p_item->>'sub',p_item->>'tag',coalesce((p_item->>'sort')::int,0))
+      values (v_id,p_item->>'day',p_item->>'en',p_item->>'time',p_item->>'title',p_item->>'sub',p_item->>'tag',coalesce((p_item->>'sort')::int,0))
       on conflict (id) do update set day=excluded.day,"en"=excluded."en",time=excluded.time,title=excluded.title,sub=excluded.sub,tag=excluded.tag,sort=excluded.sort;
     return _snapshot(p_token);
   end;
@@ -577,11 +577,11 @@ $$;
 
 create or replace function mgr_upsert_journal(p_token text, p_item jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
-  declare id text := coalesce(p_item->>'id','jn'||gen_random_uuid()::text);
+  declare v_id text := coalesce(p_item->>'id','jn'||gen_random_uuid()::text);
   begin
     perform _require_manager(p_token);
     insert into journal(id,no,date,title,body,mood,sort)
-      values (id,p_item->>'no',p_item->>'date',p_item->>'title',p_item->>'body',p_item->>'mood',coalesce((p_item->>'sort')::int,0))
+      values (v_id,p_item->>'no',p_item->>'date',p_item->>'title',p_item->>'body',p_item->>'mood',coalesce((p_item->>'sort')::int,0))
       on conflict (id) do update set no=excluded.no,date=excluded.date,title=excluded.title,body=excluded.body,mood=excluded.mood,sort=excluded.sort;
     return _snapshot(p_token);
   end;
@@ -593,10 +593,10 @@ $$;
 
 create or replace function mgr_upsert_recording(p_token text, p_item jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
-  declare id text := coalesce(p_item->>'id','rec'||gen_random_uuid()::text);
+  declare v_id text := coalesce(p_item->>'id','rec'||gen_random_uuid()::text);
   begin
     perform _require_manager(p_token);
-    insert into recordings(id,date,title,url) values (id,p_item->>'date',p_item->>'title',p_item->>'url')
+    insert into recordings(id,date,title,url) values (v_id,p_item->>'date',p_item->>'title',p_item->>'url')
       on conflict (id) do update set date=excluded.date,title=excluded.title,url=excluded.url;
     return _snapshot(p_token);
   end;
@@ -608,10 +608,10 @@ $$;
 
 create or replace function mgr_upsert_captain_item(p_token text, p_item jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
-  declare id text := coalesce(p_item->>'id','cp'||gen_random_uuid()::text);
+  declare v_id text := coalesce(p_item->>'id','cp'||gen_random_uuid()::text);
   begin
     perform _require_manager(p_token);
-    insert into captain_items(id,title,body,sort) values (id,p_item->>'title',p_item->>'body',coalesce((p_item->>'sort')::int,0))
+    insert into captain_items(id,title,body,sort) values (v_id,p_item->>'title',p_item->>'body',coalesce((p_item->>'sort')::int,0))
       on conflict (id) do update set title=excluded.title,body=excluded.body,sort=excluded.sort;
     return _snapshot(p_token);
   end;
@@ -728,10 +728,13 @@ create policy "media anon delete" on storage.objects for delete to anon, authent
 -- 初始种子数据（节目单 / 店长日志 / 公告帖，仅首次执行一次）
 -- ============================================================================
 insert into programs(id,day,"en",time,title,sub,tag,sort) values
-  ('pg1','周三','WED','20:00','杂谈回 ·「年末感谢祭：碎碎念大清算」','热红酒风味拿铁配 2026 年的坑与糖','杂谈',1),
-  ('pg2','周五','FRI','21:00','歌回 ·「冬夜点歌台：你点我唱」','点歌券优先兑换，安可曲由店内投票决定','歌回',2),
-  ('pg3','周六','SAT','14:00','游戏回 ·「一人恐怖游戏挑战」','弹幕护体计划正式启动','游戏回',3),
-  ('pg4','周日','SUN','19:00','创作回 ·「给店长画一套新年新衣」','采纳的设定会挂进 Maison d’Aube 的画廊','绘图杂谈',4)
+  ('pg5','周一','MON','待定','店长休整 · 节目待定','本周排班待更新，敬请留意店内公告','待定',1),
+  ('pg6','周二','TUE','待定','节目待定','本周场次筹备中，店长确认后公布','待定',2),
+  ('pg1','周三','WED','20:00','杂谈回 ·「年末感谢祭：碎碎念大清算」','热红酒风味拿铁配 2026 年的坑与糖','杂谈',3),
+  ('pg7','周四','THU','待定','节目待定','本周场次筹备中，店长确认后公布','待定',4),
+  ('pg2','周五','FRI','21:00','歌回 ·「冬夜点歌台：你点我唱」','点歌券优先兑换，安可曲由店内投票决定','歌回',5),
+  ('pg3','周六','SAT','14:00','游戏回 ·「一人恐怖游戏挑战」','弹幕护体计划正式启动','游戏回',6),
+  ('pg4','周日','SUN','19:00','创作回 ·「给店长画一套新年新衣」','采纳的设定会挂进 Maison d’Aube 的画廊','绘图杂谈',7)
 on conflict (id) do nothing;
 
 insert into journal(id,no,date,title,body,mood,sort) values
