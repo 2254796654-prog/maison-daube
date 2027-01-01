@@ -529,6 +529,17 @@ body.theme-light .ht-btn{border-color:#e6e0d6;background:#fff;color:#6f6860}
 body.theme-light .ht-btn:hover{border-color:#a89066;color:#2e2b27;background:#faf6ee}
 /* 电脑端门厅底部只留「主播主页 / 直播间」，其余功能顶栏已有 */
 @media (min-width:681px){.hall-tools [data-ht]{display:none}}
+/* 观测角榜单 */
+.obs-rank,.obs-month{margin-bottom:6px}
+.obs-mtitle{font-family:var(--serif);font-size:14px;color:var(--gold);letter-spacing:.08em;margin:10px 0 6px;padding-bottom:5px;border-bottom:1px solid var(--line2)}
+.obs-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed var(--line2)}
+.obs-row:last-child{border-bottom:none}
+.obs-no{width:26px;height:26px;flex:0 0 26px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:12.5px;color:var(--ink2);background:var(--paper2);border:1px solid var(--line)}
+.obs-no.top{color:#17130e;background:linear-gradient(135deg,#e6cf9d,#b99056);border-color:#d9b981}
+.obs-name{flex:1;color:var(--ink);font-size:13.8px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.obs-name small{color:var(--ink3);font-weight:400;font-size:11px}
+.obs-val{color:var(--cocoa,#a8804a);font-size:13px;font-weight:700;white-space:nowrap}
+body.theme-light .obs-val{color:#9b7b4c}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* 反色 logo：左上角，不遮挡背景插画与内容 */
@@ -1239,6 +1250,56 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
         <div id="mailboxArea"></div>
       </section>
 
+      <!-- ========== 礼物地址收集 ========== -->
+      <section class="view" id="v-gifts">
+        <div class="view-head">
+          <span class="eyebrow">Cadeaux · 礼物地址</span>
+          <h1>礼物地址收集</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>舰长 / 抽奖 / 提督 / 总督礼物的收货信息 · 仅店长可见全部，你只能看到自己填的</p>
+        </div>
+        <div class="card" id="giftFormCard">
+          <h3 class="card-title"><span class="fr">Adresse</span> <span id="giftFormTitle">填写收货地址</span></h3>
+          <form id="giftForm">
+            <input type="hidden" id="giftId">
+            <div class="field"><label>礼物类型 *</label>
+              <select id="giftType" required>
+                <option value="舰长礼物">舰长礼物</option>
+                <option value="抽奖礼物">抽奖礼物</option>
+                <option value="提督礼物">提督礼物</option>
+                <option value="总督礼物">总督礼物</option>
+              </select>
+            </div>
+            <div class="form-row" style="margin-top:10px">
+              <div class="field"><label>收货人 *</label><input id="giftReceiver" maxlength="30" required placeholder="真实姓名"></div>
+              <div class="field"><label>联系电话 *</label><input id="giftPhone" maxlength="20" required placeholder="手机号"></div>
+            </div>
+            <div class="field" style="margin-top:10px"><label>收货地址 *</label><textarea id="giftAddress" maxlength="200" required placeholder="省 / 市 / 区 / 详细地址"></textarea></div>
+            <div class="field" style="margin-top:10px"><label>备注（选填）</label><input id="giftNote" maxlength="100" placeholder="例如：放门口、到货通知等"></div>
+            <div class="form-actions" style="margin-top:12px">
+              <button class="btn btn-sm btn-solid" type="submit" id="giftSubmitBtn">保存地址</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="giftCancelBtn" style="display:none">取消编辑</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><span class="fr">Liste</span> <span id="giftListTitle">我的收货地址</span> <span class="chip" id="giftCount">0</span></h3>
+          <p class="time" style="margin:0 0 12px" id="giftListNote">同一礼物类型可随时修改；地址信息仅店长与本人可见。</p>
+          <div id="giftList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- ========== 观测角 ========== -->
+      <section class="view" id="v-observatory">
+        <div class="view-head">
+          <span class="eyebrow">Observatoire · 观测角</span>
+          <h1>观测角</h1>
+          <div class="orn"><i></i><b>❦</b><i></i></div>
+          <p>粉丝牌登记排名 · 每月大航海记录 · 每月消费前十</p>
+        </div>
+        <div id="observatoryArea"></div>
+      </section>
+
       <!-- ========== 店长设置（仅店长模式） ========== -->
       <section class="view" id="v-settings">
         <div class="view-head">
@@ -1399,7 +1460,8 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       mailbox:s.mailbox, orders:s.orders, recordings:s.recordings, captain:s.captain,
       threads:s.threads, roster:s.roster, stats:s.stats, manager:s.manager,
       my_no:s.my_no, my_nick:s.my_nick, feathers:s.feathers, ledger:s.ledger,
-      dailyEarn:s.dailyEarn, settings:s.settings
+      dailyEarn:s.dailyEarn, settings:s.settings,
+      giftAddresses:s.giftAddresses, observatory:s.observatory
     });
   }
   function applySnap(snap){
@@ -1434,6 +1496,8 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       S.proxyUrl=snap.settings.proxyUrl||'';
       S.manualLive=(typeof snap.settings.manualLive==='undefined')?null:snap.settings.manualLive;
     }
+    S.giftAddresses=snap.giftAddresses||[];
+    S.observatory=snap.observatory||{badges:[],voyages:[],topSpend:[],month:''};
     S.roster=snap.roster||[];
     // 会员名册对齐前端 accounts 结构
     S.accounts=(snap.roster||[]).map(function(r){
@@ -1597,6 +1661,8 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       recordings:[],   // {id,date:'YYYY-MM-DD',title,url,t}
       captain:{month:'',title:'',note:'',items:[]}, // 当月舰长回馈，店长可随时编辑
       orders:[],
+      giftAddresses:[],          // 礼物收货地址 {id,uid,no,nick,giftType,receiver,phone,address,note,t}
+      observatory:{badges:[],voyages:[],topSpend:[],month:''}, // 粉丝牌排名 / 每月大航海 / 消费前十
       threads:[
         {id:'t1',cat:'live',nick:'奶盖不加糖',uid:'seed',title:'周五歌回的《夜曲》翻唱可以封神了',body:'安可部分一开嗓鸡皮疙瘩直接起来，耳机党警告，已经循环一整晚。',t:now-2*H,likes:34,liked:false,replies:[
           {nick:'美式续命中',uid:'seed',body:'同感！第二段转音太绝了。',t:now-1.5*H},
@@ -1735,6 +1801,8 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     if(v==='mailbox')renderMailbox();
     if(v==='recordings')renderCalendar();
     if(v==='captain')renderCaptain();
+    if(v==='gifts')renderGifts();
+    if(v==='observatory')renderObservatory();
     if(v==='settings')renderSettings();
   }
   function renderHome(){
@@ -2456,6 +2524,202 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
   });
 
   /* ---------- 当月舰长回馈（店长可编辑） ---------- */
+  /* ---------- 礼物地址收集（粉丝自填，店长看全部） ---------- */
+  var GIFT_TYPES=['舰长礼物','抽奖礼物','提督礼物','总督礼物'];
+  function esc2(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function renderGifts(){
+    var isMgr=S.managerMode,uid=myUid();
+    var list=S.giftAddresses||[];
+    if(!isMgr)list=list.filter(function(g){return g.uid===uid;});
+    document.getElementById('giftFormCard').classList.toggle('hidden',isMgr);
+    document.getElementById('giftListTitle').textContent=isMgr?'全部收货地址':'我的收货地址';
+    document.getElementById('giftCount').textContent=list.length;
+    document.getElementById('giftListNote').textContent=isMgr
+      ? '粉丝填写的全部礼物收货信息，可导出或删除；地址含隐私请勿外传。'
+      : '舰长 / 抽奖 / 提督 / 总督礼物的收货信息 · 仅店长与本人可见，可随时修改。';
+    var box=document.getElementById('giftList');
+    if(!list.length){box.innerHTML='<div class="empty"><span class="sym">❁</span>'+(isMgr?'还没有粉丝填写收货地址':'你还没有填写收货地址，填好之后店长寄礼物就能对上啦')+'</div>';return;}
+    box.innerHTML=list.map(function(g,i){
+      var tag=GIFT_TYPES.indexOf(g.giftType)>=0?g.giftType:g.giftType;
+      var detail='<div class="item-top"><strong style="color:var(--ink)">'+esc2(g.receiver)+'</strong>'
+        +'<span class="chip">'+esc2(tag)+'</span>'
+        +'<span class="time">'+esc2(g.nick||'')+(g.no?' · '+esc2(g.no):'')+'</span>'
+        +'<button class="edit-mini del" style="margin-left:auto" data-gdel="'+esc2(g.id)+'">删除</button>'
+        +(!isMgr?'<button class="edit-mini" data-gedit="'+esc2(g.id)+'">改</button>':'')
+        +'</div>'
+        +'<div class="item-body" style="margin-top:6px">'+esc2(g.address)+'</div>'
+        +'<div class="time" style="margin-top:6px">☎ '+esc2(g.phone)+(g.note?'　·　'+esc2(g.note):'')+'</div>';
+      return '<article class="item-card" data-gi="'+i+'">'+detail+'</article>';
+    }).join('');
+  }
+  document.getElementById('giftForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    if(BE&&needLogin())return;
+    var o={
+      giftType:document.getElementById('giftType').value,
+      receiver:document.getElementById('giftReceiver').value.trim(),
+      phone:document.getElementById('giftPhone').value.trim(),
+      address:document.getElementById('giftAddress').value.trim(),
+      note:document.getElementById('giftNote').value.trim(),
+      id:document.getElementById('giftId').value
+    };
+    if(!o.receiver||!o.phone||!o.address){toast('收货人、联系电话、地址均为必填');return;}
+    if(BE){
+      beCall('m_save_gift_address',{p_gift_type:o.giftType,p_receiver:o.receiver,p_phone:o.phone,p_address:o.address,p_note:o.note,p_id:o.id||null},'收货地址已保存')
+        .then(function(){resetGiftForm();}).catch(function(){});
+      return;
+    }
+    var uid=myUid();
+    if(o.id){
+      var ex=(S.giftAddresses||[]).find(function(g){return g.id===o.id&&g.uid===uid;});
+      if(ex)Object.assign(ex,o,{t:Date.now()});
+    }else{
+      S.giftAddresses.unshift(Object.assign({id:'ga'+Date.now(),uid:uid,no:myMemberNo()||'',nick:myNick(),t:Date.now()},o));
+    }
+    save();resetGiftForm();renderGifts();toast('收货地址已保存');
+  });
+  function resetGiftForm(){
+    var f=document.getElementById('giftForm');
+    f.reset();document.getElementById('giftId').value='';
+    document.getElementById('giftFormTitle').textContent='填写收货地址';
+    document.getElementById('giftSubmitBtn').textContent='保存地址';
+    document.getElementById('giftCancelBtn').style.display='none';
+  }
+  document.getElementById('giftCancelBtn').addEventListener('click',resetGiftForm);
+  document.getElementById('giftList').addEventListener('click',function(e){
+    var d=e.target.closest('[data-gdel]');
+    if(d){
+      var id=d.dataset.gdel;
+      if(!S.managerMode){var own=(S.giftAddresses||[]).find(function(g){return g.id===id&&g.uid===myUid();});if(!own)return;}
+      if(BE){beCall('m_delete_gift_address',{p_id:id},'已删除').catch(function(){});return;}
+      S.giftAddresses=S.giftAddresses.filter(function(g){return g.id!==id||(S.managerMode?false:g.uid!==myUid());});
+      save();renderGifts();toast('已删除');return;
+    }
+    var ed=e.target.closest('[data-gedit]');
+    if(ed){
+      var g=(S.giftAddresses||[]).find(function(x){return x.id===ed.dataset.gedit;});
+      if(!g)return;
+      document.getElementById('giftId').value=g.id;
+      document.getElementById('giftType').value=g.giftType;
+      document.getElementById('giftReceiver').value=g.receiver;
+      document.getElementById('giftPhone').value=g.phone;
+      document.getElementById('giftAddress').value=g.address;
+      document.getElementById('giftNote').value=g.note||'';
+      document.getElementById('giftFormTitle').textContent='修改收货地址';
+      document.getElementById('giftSubmitBtn').textContent='保存修改';
+      document.getElementById('giftCancelBtn').style.display='inline-flex';
+      document.getElementById('giftFormCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+  });
+
+  /* ---------- 观测角（粉丝牌排名 / 每月大航海 / 消费前十） ---------- */
+  function renderObservatory(){
+    var ob=S.observatory||{badges:[],voyages:[],topSpend:[],month:''};
+    var isMgr=S.managerMode,month=ob.month||new Date().toISOString().slice(0,7);
+    var badges=ob.badges||[],voyages=ob.voyages||[],topSpend=ob.topSpend||[];
+    // 消费前十：本地模式从 orders 按当月自动统计
+    if(!BE){
+      topSpend=(function(){
+        var map={};
+        (S.orders||[]).forEach(function(o){
+          var m=(o.t?new Date(o.t):new Date()).toISOString().slice(0,7);
+          if(m!==month)return;
+          var k=o.uid||'guest';
+          if(!map[k])map[k]={uid:k,no:o.no||'',nick:o.nick||'匿名常客',spent:0};
+          map[k].spent+=Number(o.spent||150);
+        });
+        return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.spent-a.spent;}).slice(0,10);
+      })();
+    }
+    var h='';
+    // 消费前十（自动统计）
+    h+='<div class="card"><h3 class="card-title"><span class="fr">Top Dépenses</span> '+month+' 消费前十 <span class="chip">自动统计</span></h3>'
+      +'<p class="time" style="margin:0 0 12px">按本月店内点单金额自动排行，实时同步。</p>'
+      +(topSpend.length?'<div class="obs-rank">'+topSpend.map(function(r,i){
+          return '<div class="obs-row"><span class="obs-no '+(i<3?'top':'')+'">'+(i+1)+'</span>'
+            +'<span class="obs-name">'+esc2(r.nick||'匿名常客')+(r.no?' <small>'+esc2(r.no)+'</small>':'')+'</span>'
+            +'<span class="obs-val">'+Number(r.spent||0)+' 🪶</span></div>';}).join('')+'</div>'
+          :'<div class="empty"><span class="sym">☕</span>本月还没有消费记录</div>')+'</div>';
+    // 粉丝牌登记排名（高到低）
+    h+='<div class="card"><h3 class="card-title"><span class="fr">Insignes</span> 粉丝牌登记排名 <span class="chip">从高到低</span></h3>'
+      +'<p class="time" style="margin:0 0 12px">按粉丝牌等级由高到低登记，由店长维护。</p>'
+      +(badges.length?'<div class="obs-rank">'+badges.map(function(r,i){
+          return '<div class="obs-row"><span class="obs-no '+(i<3?'top':'')+'">'+(r.rank||i+1)+'</span>'
+            +'<span class="obs-name">'+esc2(r.nick)+(r.no?' <small>'+esc2(r.no)+'</small>':'')+'</span>'
+            +'<span class="obs-val">'+(r.level||r.val?esc2(r.level||r.val)+' 级':'')+'</span>'
+            +(isMgr?'<button class="edit-mini" data-obedit="'+esc2(r.id)+'">改</button><button class="edit-mini del" data-obdel="'+esc2(r.id)+'">删</button>':'')
+            +'</div>';}).join('')+'</div>'
+          :'<div class="empty"><span class="sym">❧</span>暂无粉丝牌登记</div>')
+      +(isMgr?'<div class="form-actions" style="margin-top:12px"><button class="btn btn-sm btn-solid" type="button" data-obadd="badge">＋ 添加粉丝牌登记</button></div>':'')
+      +'</div>';
+    // 每月大航海记录
+    var months={};
+    voyages.forEach(function(v){(months[v.month||month]=months[v.month||month]||[]).push(v);});
+    var mkeys=Object.keys(months).sort().reverse();
+    h+='<div class="card"><h3 class="card-title"><span class="fr">Grands Voyages</span> 每月大航海记录</h3>'
+      +'<p class="time" style="margin:0 0 12px">舰长 / 提督 / 总督上船记录，由店长按月维护。</p>'
+      +(mkeys.length?mkeys.map(function(m){
+          return '<div class="obs-month"><div class="obs-mtitle">'+esc2(m)+'</div>'
+            +months[m].map(function(v,i){
+              return '<div class="obs-row"><span class="obs-no '+(i<3?'top':'')+'">'+(i+1)+'</span>'
+                +'<span class="obs-name">'+esc2(v.nick)+(v.no?' <small>'+esc2(v.no)+'</small>':'')+'</span>'
+                +'<span class="obs-val">'+esc2(v.level||'')+(v.val?' · '+esc2(v.val):'')+'</span>'
+                +(isMgr?'<button class="edit-mini" data-obedit="'+esc2(v.id)+'">改</button><button class="edit-mini del" data-obdel="'+esc2(v.id)+'">删</button>':'')
+                +'</div>';}).join('')+'</div>';}).join('')
+          :'<div class="empty"><span class="sym">♛</span>暂无大航海记录</div>')
+      +(isMgr?'<div class="form-actions" style="margin-top:12px"><button class="btn btn-sm btn-solid" type="button" data-obadd="voyage">＋ 添加大航海记录</button></div>':'')
+      +'</div>';
+    document.getElementById('observatoryArea').innerHTML=h;
+  }
+  function obsEditModal(kind,item){
+    var isBadge=kind==='badge',it=item||{};
+    var title=(it.id?'编辑':'添加')+(isBadge?'粉丝牌登记':'大航海记录');
+    var body='<form id="obsForm"><div class="form-row">'
+      +'<div class="field"><label>'+(isBadge?'排名':'月份')+'</label>'
+      +(isBadge?'<input name="rank" type="number" min="0" value="'+esc2(it.rank||'')+'" placeholder="1">'
+              :'<input name="month" value="'+esc2(it.month||new Date().toISOString().slice(0,7))+'" placeholder="YYYY-MM">')
+      +'</div><div class="field"><label>昵称 *</label><input name="nick" required maxlength="30" value="'+esc2(it.nick||'')+'"></div></div>'
+      +'<div class="form-row" style="margin-top:10px">'
+      +'<div class="field"><label>编号（选填）</label><input name="no" maxlength="12" value="'+esc2(it.no||'')+'" placeholder="No.0001"></div>'
+      +'<div class="field"><label>'+(isBadge?'粉丝牌等级':'大航海身份')+'</label>'
+      +(isBadge?'<input name="level" maxlength="20" value="'+esc2(it.level||'')+'" placeholder="如 20 级">'
+              :'<select name="level"><option value="舰长"'+(it.level==='舰长'?' selected':'')+'>舰长</option><option value="提督"'+(it.level==='提督'?' selected':'')+'>提督</option><option value="总督"'+(it.level==='总督'?' selected':'')+'>总督</option></select>')
+      +'</div></div>'
+      +'<div class="field" style="margin-top:10px"><label>补充数值 / 备注（选填）</label><input name="val" maxlength="40" value="'+esc2(it.val||'')+'" placeholder="'+(isBadge?'如粉丝牌经验值':'如消费金额或上船时长')+'"></div>'
+      +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" data-close>取消</button><button class="btn btn-sm btn-solid" type="submit">保存</button></div></form>';
+    openModal('<h3>'+title+'</h3>'+body);
+    document.getElementById('obsForm').addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var fd=new FormData(ev.target),obj={id:it.id||'',kind:kind};
+      ['rank','month','nick','no','level','val'].forEach(function(k){obj[k]=String(fd.get(k)||'').trim();});
+      if(!obj.nick){toast('请填写昵称');return;}
+      if(BE){
+        beCall('mgr_upsert_obs',{p_item:obj},'观测角已更新').then(function(){closeModal();}).catch(function(){});
+        return;
+      }
+      var list=S.observatory[kind==='badge'?'badges':'voyages'];
+      obj.id=obj.id||'ob'+Date.now();obj.sort=list.length+1;
+      if(it.id){var idx=list.findIndex(function(x){return x.id===it.id;});if(idx>=0)list[idx]=obj;else list.push(obj);}
+      else list.push(obj);
+      if(kind==='badge')list.sort(function(a,b){return (Number(a.rank)||99)-(Number(b.rank)||99);});
+      save();closeModal();renderObservatory();toast('观测角已更新');
+    });
+  }
+  document.getElementById('observatoryArea').addEventListener('click',function(e){
+    var add=e.target.closest('[data-obadd]');if(add&&S.managerMode){obsEditModal(add.dataset.obadd);return;}
+    var del=e.target.closest('[data-obdel]');if(del&&S.managerMode){
+      var id=del.dataset.obdel;
+      if(BE){beCall('mgr_delete_obs',{p_id:id},'已删除').catch(function(){});return;}
+      ['badges','voyages'].forEach(function(k){S.observatory[k]=(S.observatory[k]||[]).filter(function(x){return x.id!==id;});});
+      save();renderObservatory();toast('已删除');return;
+    }
+    var ed=e.target.closest('[data-obedit]');if(ed&&S.managerMode){
+      var id2=ed.dataset.obedit,kind=null,item=null;
+      ['badges','voyages'].forEach(function(k,kk){(S.observatory[k]||[]).forEach(function(x){if(x.id===id2){item=x;kind=kk===0?'badge':'voyage';}});});
+      if(kind)obsEditModal(kind,item);
+    }
+  });
+
   function renderCaptain(){
     var box=document.getElementById('captainArea'),c=S.captain||{month:'',title:'',note:'',items:[]};
     var monthLabel=c.month||('即将公布 · '+new Date().getFullYear()+' 年 '+(new Date().getMonth()+1)+' 月');
@@ -2815,7 +3079,9 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     ['mailbox','✦','留言箱','翻牌查看隐藏留言'],
     ['recordings','▦','录播日历','按月回看直播录播'],
     ['captain','♛','当月舰长回馈','店长的感谢与回馈'],
-    ['about','Ⅲ','关于店长','双形态透明底形象']
+    ['about','Ⅲ','关于店长','双形态透明底形象'],
+    ['gifts','❁','礼物地址','舰长/抽奖/提督/总督收货'],
+    ['observatory','☾','观测角','粉丝牌·大航海·消费榜']
   ];
   function buildHall(){
     var g=document.getElementById('hallGrid');if(!g)return;
