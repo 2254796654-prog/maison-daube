@@ -758,6 +758,7 @@ body.plan-mode .tour-plan{opacity:1;visibility:visible;pointer-events:auto}
 .sl-tools .ht-btn:hover{border-color:var(--t-cocoa)}
 @media (max-width:820px){
   body.pin-open .tour-head{opacity:0}
+  .tour-head{background:radial-gradient(ellipse at 30% 50%,rgba(251,244,226,.86),rgba(251,244,226,.55) 62%,transparent 100%);padding:14px 18px;margin-left:-18px;border-radius:16px}
   :root{--t-u:clamp(.9px,100vw/400,1.3px)}
   .tour-head{left:18px;top:auto;bottom:calc(262px + env(safe-area-inset-bottom,0px));width:calc(100% - 36px)}
   .tour-h1{font-size:calc(46*var(--t-u))}.tour-p{font-size:calc(15*var(--t-u));max-width:calc(300*var(--t-u))}
@@ -3147,16 +3148,16 @@ body.theme-light.on-home .m-tabbar .mt-item.active,body.theme-light.on-home .m-t
     if(!SALON||!canvas)return;
     // 10 个房间（对应真实栏目）+ 锚定在全景纹理上的世界坐标 (0~1)
     var ROOMS=[
-      {go:'program',sym:'Ⅰ',t:'本周节目单',fr:'La Programmation',d:'周一至周日整整七天的直播安排，杂谈、歌回、游戏与创作，每一场都留着灯等你。',u:.62,v:.34},
-      {go:'journal',sym:'Ⅱ',t:'店长日志',fr:'Le Journal',d:'开店前后的琐碎与心事，写在每日的小票上，像一张带着余温的收据。',u:.78,v:.48},
-      {go:'about',sym:'Ⅲ',t:'关于店长',fr:'À Propos',d:'同一间 Maison d’Aube，白昼与夜晚两种光景，一位店长，两副透明底形象。',u:.84,v:.68},
-      {go:'recordings',sym:'▦',t:'录播日历',fr:'Archives',d:'按日期回看每一场直播，带金点的日子藏着录播，点开就能重温那晚的声音。',u:.66,v:.79},
-      {go:'captain',sym:'♛',t:'舰长回馈',fr:'Mécènes',d:'给一路相伴的舰长们的一封感谢信，与店长准备的小小心意。',u:.43,v:.26},
-      {go:'forum',sym:'☕',t:'客人论坛',fr:'Le Salon',d:'常客们的茶水间，聊聊近况、分享碎碎念，也顺便攒几根羽毛。',u:.34,v:.62},
-      {go:'videos',sym:'▷',t:'视频鉴赏',fr:'Cinéma',d:'投递想让店长看的视频，B站、YouTube 直接站内点开就能看。',u:.24,v:.40},
-      {go:'whispers',sym:'✉',t:'悄悄话',fr:'Confidences',d:'只属于你与店长的一封信，别人看不见，安静地放在信笺里。',u:.52,v:.74},
-      {go:'feathers',sym:'❧',t:'羽毛积分',fr:'Les Plumes',d:'签到、发帖、请喝一杯……攒起羽毛，换一杯店长亲手冲的咖啡。',u:.88,v:.33},
-      {go:'mailbox',sym:'✦',t:'留言箱',fr:'Boîte aux Lettres',d:'一封封翻开的隐藏留言，背面写着没说出口的话，等你轻轻翻牌。',u:.46,v:.52}
+      {go:'program',sym:'Ⅰ',t:'本周节目单',fr:'La Programmation',d:'周一至周日整整七天的直播安排，杂谈、歌回、游戏与创作，每一场都留着灯等你。',u:.50,v:.24},
+      {go:'journal',sym:'Ⅱ',t:'店长日志',fr:'Le Journal',d:'开店前后的琐碎与心事，写在每日的小票上，像一张带着余温的收据。',u:.70,v:.36},
+      {go:'about',sym:'Ⅲ',t:'关于店长',fr:'À Propos',d:'同一间 Maison d’Aube，白昼与夜晚两种光景，一位店长，两副透明底形象。',u:.86,v:.44},
+      {go:'recordings',sym:'▦',t:'录播日历',fr:'Archives',d:'按日期回看每一场直播，带金点的日子藏着录播，点开就能重温那晚的声音。',u:.64,v:.56},
+      {go:'captain',sym:'♛',t:'舰长回馈',fr:'Mécènes',d:'给一路相伴的舰长们的一封感谢信，与店长准备的小小心意。',u:.38,v:.46},
+      {go:'forum',sym:'☕',t:'客人论坛',fr:'Le Salon',d:'常客们的茶水间，聊聊近况、分享碎碎念，也顺便攒几根羽毛。',u:.28,v:.70},
+      {go:'videos',sym:'▷',t:'视频鉴赏',fr:'Cinéma',d:'投递想让店长看的视频，B站、YouTube 直接站内点开就能看。',u:.16,v:.42},
+      {go:'whispers',sym:'✉',t:'悄悄话',fr:'Confidences',d:'只属于你与店长的一封信，别人看不见，安静地放在信笺里。',u:.78,v:.72},
+      {go:'feathers',sym:'❧',t:'羽毛积分',fr:'Les Plumes',d:'签到、发帖、请喝一杯……攒起羽毛，换一杯店长亲手冲的咖啡。',u:.58,v:.20},
+      {go:'mailbox',sym:'✦',t:'留言箱',fr:'Boîte aux Lettres',d:'一封封翻开的隐藏留言，背面写着没说出口的话，等你轻轻翻牌。',u:.50,v:.62}
     ];
     var saved={},openPin=null,cur=-1,plan=false,pinsOn=true;
     // 相机：cx/cy 中心 UV，zoom 缩放，ab 灯光（0 夜色 / 1 白昼），dim 明暗
@@ -3164,27 +3165,125 @@ body.theme-light.on-home .m-tabbar .mt-item.active,body.theme-light.on-home .m-t
     var W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2),visU=1,visV=1;
     var drag=null,keys={},gl=null,prog=null,useGL=false;
 
-    /* ---------- WebGL 咖啡馆氛围渲染器（程序化，零外部图片） ---------- */
+    /* ---------- 程序化绘制法式咖啡馆内景（零外部图片，Canvas → WebGL 纹理） ---------- */
+    function drawCafeScene(){
+      var W=1600,H=900,c=document.createElement('canvas');c.width=W;c.height=H;
+      var g=c.getContext('2d');
+      var cream='#FBF4E2',butter='#F1D58A',paper='#F4E9CF',cocoa='#5A3418',ink='#2A1C12';
+      function grad(x0,y0,x1,y1,stops){var gr=g.createLinearGradient(x0,y0,x1,y1);stops.forEach(function(s){gr.addColorStop(s[0],s[1]);});return gr;}
+      function rrect(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+      function arch(x,y,w,h){g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+w*.5);g.arc(x+w*.5,y+w*.5,w*.5,Math.PI,0);g.lineTo(x+w,y+h);g.closePath();}
+      function glow(x,y,r,col){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(255,238,200,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+      // 墙面与天花板
+      g.fillStyle=grad(0,0,0,H,[[0,'#F7ECD7'],[.55,'#F1E1C2'],[.72,'#E8D2AC'],[1,'#D9BC90']]);g.fillRect(0,0,W,H);
+      g.fillStyle=grad(0,0,0,150,[[0,'#EAD8B8'],[1,'#F6EBD5']]);g.fillRect(0,0,W,150);
+      g.strokeStyle='rgba(90,52,24,.18)';g.lineWidth=2;g.beginPath();g.moveTo(0,150);g.lineTo(W,150);g.stroke();
+      // 壁纸竖纹
+      g.strokeStyle='rgba(90,52,24,.055)';g.lineWidth=1;
+      for(var x=0;x<W;x+=46){g.beginPath();g.moveTo(x,150);g.lineTo(x,660);g.stroke();}
+      // 护墙板（下半墙木框）
+      g.fillStyle='#EAD5B0';g.fillRect(0,470,W,190);
+      g.strokeStyle='rgba(90,52,24,.28)';g.lineWidth=3;g.beginPath();g.moveTo(0,470);g.lineTo(W,470);g.stroke();
+      for(var x=0;x<W;x+=200){g.strokeStyle='rgba(90,52,24,.16)';g.lineWidth=2;g.strokeRect(x+14,486,172,158);}
+      // 木地板（透视）
+      g.fillStyle=grad(0,660,0,H,[[0,'#B98A57'],[1,'#8F6036']]);g.fillRect(0,660,W,H-660);
+      g.strokeStyle='rgba(60,34,14,.22)';g.lineWidth=1.5;
+      for(var i=0;i<=14;i++){var t=i/14;g.beginPath();g.moveTo(W*.5+(i-7)*46,660);g.lineTo(W*.5+(i-7)*210,H);g.stroke();}
+      for(var y=680;y<H;y+=38){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+      // 左右拱形落地窗
+      function windowAt(x,y,w,h){
+        g.save();arch(x,y,w,h);g.clip();
+        g.fillStyle=grad(x,y,x,y+h,[[0,'#FDF3D6'],[.5,'#F6E3B8'],[1,'#E9CF9E']]);g.fillRect(x,y,w,h);
+        // 窗外柔和树影
+        g.fillStyle='rgba(120,140,95,.18)';g.beginPath();g.arc(x+w*.25,y+h*.8,w*.28,0,7);g.arc(x+w*.78,y+h*.72,w*.24,0,7);g.fill();
+        g.fillStyle='rgba(255,250,232,.55)';g.fillRect(x,y,w,h*.35);
+        // 窗格
+        g.strokeStyle=cocoa;g.lineWidth=5;g.beginPath();g.moveTo(x+w*.5,y);g.lineTo(x+w*.5,y+h);g.moveTo(x,y+h*.55);g.lineTo(x+w,y+h*.55);g.stroke();
+        g.restore();
+        arch(x,y,w,h);g.strokeStyle=cocoa;g.lineWidth=9;g.stroke();
+        // 窗台
+        g.fillStyle='#C9A06C';g.fillRect(x-12,y+h-6,w+24,18);
+        // 薄纱帘
+        g.fillStyle='rgba(255,252,242,.42)';g.beginPath();g.moveTo(x,y);g.lineTo(x+34,y);g.quadraticCurveTo(x+20,y+h*.5,x+40,y+h);g.lineTo(x,y+h);g.closePath();g.fill();
+        glow(x+w*.5,y+h*.4,w*.9,'rgba(255,240,200,.35)');
+      }
+      windowAt(70,190,260,440);windowAt(1270,190,260,440);
+      // 中央壁炉 + 圆镜
+      g.fillStyle='#E6D0AA';rrect(650,290,300,330,6);g.fill();
+      g.strokeStyle=cocoa;g.lineWidth=8;g.stroke();
+      arch(690,340,220,250);g.fillStyle=grad(690,340,690,590,[[0,'#3D2414'],[1,'#6B4224']]);g.fill();g.strokeStyle=cocoa;g.lineWidth=5;g.stroke();
+      // 炉火暖光
+      glow(800,520,110,'rgba(255,180,90,.55)');
+      g.fillStyle='#B07A45';g.fillRect(630,590,340,26);
+      // 圆镜
+      g.beginPath();g.arc(800,215,88,0,7);g.fillStyle=grad(760,175,840,255,[[0,'#FBF4E2'],[.5,'#E7D6B6'],[1,'#C9AE82']]);g.fill();
+      g.strokeStyle=cocoa;g.lineWidth=10;g.stroke();
+      g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=3;g.beginPath();g.arc(800,215,74,3.6,5.3);g.stroke();
+      // 左侧书架
+      g.fillStyle='#7A4E2A';rrect(355,280,220,330,4);g.fill();g.strokeStyle=cocoa;g.lineWidth=5;g.stroke();
+      for(var sy=300;sy<590;sy+=95){
+        g.fillStyle='#C9A06C';g.fillRect(365,sy+78,200,10);
+        for(var bx=375;bx<555;bx+=22){var bh=48+((bx*7+sy)%28);g.fillStyle=['#8E5A38','#A87A4E','#6E7D5B','#9B5A44','#C9A06C'][(bx+sy)%5];g.fillRect(bx,sy+78-bh,17,bh);}
+      }
+      // 右侧吧台
+      g.fillStyle='#6B4224';rrect(1020,460,430,210,6);g.fill();g.strokeStyle=cocoa;g.lineWidth=5;g.stroke();
+      for(var px=1040;px<1440;px+=68){g.strokeStyle='rgba(251,244,226,.22)';g.lineWidth=2;g.strokeRect(px,480,54,170);}
+      g.fillStyle='#D9B98C';g.fillRect(1005,452,460,22);
+      // 咖啡机
+      g.fillStyle='#3E2412';rrect(1130,360,160,92,8);g.fill();g.fillStyle='#C9A06C';g.fillRect(1142,372,136,18);
+      g.fillStyle='#E8D8B8';g.fillRect(1160,430,28,22);g.fillRect(1230,430,28,22);
+      // 吧台陈列架
+      g.fillStyle='#C9A06C';g.fillRect(1040,260,390,12);
+      for(var j=0;j<7;j++){g.fillStyle=['#8E5A38','#C9A06C','#6E7D5B','#FBF4E2'][j%4];rrect(1060+j*52,215,30,45,4);g.fill();}
+      // 三盏吊灯
+      function lamp(x,y){
+        g.strokeStyle=cocoa;g.lineWidth=3;g.beginPath();g.moveTo(x,0);g.lineTo(x,y);g.stroke();
+        g.fillStyle='#5A3418';g.beginPath();g.moveTo(x-46,y+34);g.quadraticCurveTo(x,y-12,x+46,y+34);g.closePath();g.fill();
+        g.fillStyle='#FFF3D2';g.beginPath();g.ellipse(x,y+34,44,10,0,0,7);g.fill();
+        glow(x,y+48,150,'rgba(255,224,160,.45)');
+      }
+      lamp(440,150);lamp(800,110);lamp(1160,150);
+      // 前景小圆桌 + 椅子
+      function table(x,y){
+        g.fillStyle='rgba(60,34,14,.20)';g.beginPath();g.ellipse(x,y+120,115,22,0,0,7);g.fill();
+        g.fillStyle='#5A3418';g.fillRect(x-10,y+30,20,90);g.fillRect(x-55,y+116,110,10);
+        g.fillStyle='#D9B98C';g.beginPath();g.ellipse(x,y+28,110,26,0,0,7);g.fill();g.strokeStyle=cocoa;g.lineWidth=3;g.stroke();
+        // 咖啡杯
+        g.fillStyle='#FBF4E2';rrect(x-26,y+4,26,22,4);g.fill();
+        g.fillStyle='#5A3418';g.beginPath();g.ellipse(x-13,y+5,13,4,0,0,7);g.fill();
+        // 小花瓶
+        g.fillStyle='#9B5A44';rrect(x+22,y-12,14,36,4);g.fill();
+        g.fillStyle='#6E7D5B';g.beginPath();g.arc(x+29,y-20,10,0,7);g.fill();
+      }
+      table(320,690);table(1280,690);
+      // 绿植
+      function plant(x,y){g.fillStyle='#8E5A38';rrect(x-24,y,48,56,6);g.fill();g.fillStyle='#6E7D5B';
+        for(var a=0;a<7;a++){g.beginPath();g.ellipse(x+Math.cos(a)*26,y-24-Math.sin(a)*14,14,30,a*.4,0,7);g.fill();}}
+      plant(575,610);plant(1010,610);
+      // 全局暖光氛围
+      glow(800,120,700,'rgba(255,238,198,.28)');
+      glow(200,380,360,'rgba(255,244,214,.22)');
+      glow(1400,380,360,'rgba(255,244,214,.22)');
+      return c;
+    }
+
+    /* ---------- WebGL 咖啡馆漫游渲染器（程序化内景纹理，零外部图片） ---------- */
     function initGL(){
       try{gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl');}catch(e){}
       if(!gl)return false;
       var VS='attribute vec2 a_pos;varying vec2 v;void main(){v=vec2(a_pos.x*.5+.5,.5-a_pos.y*.5);gl_Position=vec4(a_pos,0.,1.);}';
-      var FS='precision mediump float;varying vec2 v;uniform vec4 uCam;uniform float ab,dim,time;uniform vec2 res;'
+      var FS='precision mediump float;varying vec2 v;uniform sampler2D texS;uniform vec4 uCam;uniform float ab,dim,time;uniform vec2 res;'
         +'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
         +'void main(){'
-        +'vec2 w=uCam.xy+(v-.5)*uCam.zw;'
-        +'vec3 col=mix(vec3(.957,.914,.812),vec3(.984,.957,.886),smoothstep(0.,1.,v.y));'
-        +'vec2 l1=w-vec2(.28,.30);float g1=exp(-dot(l1,l1)*14.);'
-        +'vec2 l2=w-vec2(.72,.24);float g2=exp(-dot(l2,l2)*10.);'
-        +'vec2 l3=w-vec2(.52,.64);float g3=exp(-dot(l3,l3)*8.);'
-        +'float glow=g1+g2+g3;'
-        +'col+=vec3(.055,.038,.012)*glow;'
-        +'float win=smoothstep(.35,.92,sin((w.x*.6+w.y*.35)*22.)*.5+.5);'
-        +'col-=vec3(.04,.03,.018)*win*(.35+.65*v.y);'
-        +'col*=1.-.28*dot(v-.5,v-.5);'
-        +'vec3 candle=col*vec3(.60,.47,.34)+vec3(.11,.065,.025)*glow;'
-        +'col=mix(col,candle,ab)*dim;'
-        +'col+=(hash(v*res+time)-.5)*.020;'
+        +'vec2 w=clamp(uCam.xy+(v-.5)*uCam.zw,0.,1.);'
+        +'vec3 base=texture2D(texS,w).rgb;'
+        +'vec2 lp=(v-vec2(.5,.20));float lamp=exp(-dot(lp,lp)*2.2);'
+        +'vec3 day=base+vec3(.03,.02,.006)*lamp;'
+        +'vec3 candle=base*vec3(.52,.40,.28)+vec3(.16,.085,.03)*lamp;'
+        +'vec3 col=mix(day,candle,ab);'
+        +'col*=1.-.26*dot(v-.5,v-.5);'
+        +'col*=dim;'
+        +'col+=(hash(v*res+time)-.5)*.014;'
         +'gl_FragColor=vec4(col,1.);}';
       function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
         if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;}
@@ -3194,11 +3293,17 @@ body.theme-light.on-home .m-tabbar .mt-item.active,body.theme-light.on-home .m-t
       var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       var loc=gl.getAttribLocation(prog,'a_pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-      ['uCam','ab','dim','time','res'].forEach(function(n){prog[n]=gl.getUniformLocation(prog,n);});
+      ['texS','uCam','ab','dim','time','res'].forEach(function(n){prog[n]=gl.getUniformLocation(prog,n);});
+      gl.uniform1i(prog.texS,0);
+      var tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,drawCafeScene());
       return true;
     }
     useGL=initGL();
-    if(!useGL){ // WebGL 不可用时降级为 CSS 奶油渐变
+    if(!useGL){ // WebGL 不可用时降级为 CSS 渐变
       wrap.style.background='linear-gradient(160deg,#FBF4E2,#F4E9CF)';
     }
     function resize(){
