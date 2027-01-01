@@ -27,7 +27,8 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
 body{
-  background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.75;
+  background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.8;
+  letter-spacing:.012em;-webkit-font-smoothing:antialiased;
 }
 body::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.4;
@@ -46,21 +47,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .topbar{
   flex:0 0 auto;background:linear-gradient(180deg,var(--paper2) 0%,var(--paper) 100%);
   border-bottom:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(217,185,129,.16),0 6px 24px rgba(0,0,0,.18);
-  padding:10px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:relative;
+  padding:11px 30px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:relative;
 }
 .monogram{
-  width:38px;height:38px;border-radius:50%;border:1px solid var(--gold-l);
-  display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:16px;
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--gold-l);
+  display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:17px;
   color:var(--gold);background:radial-gradient(circle at 32% 28%,var(--gold-p),var(--paper2));
   box-shadow:0 0 18px rgba(201,168,106,.14),inset 0 0 10px rgba(201,168,106,.08);flex:0 0 auto;
 }
-.brand-txt{line-height:1.15}
+.brand-txt{line-height:1.18}
 .brand-txt .fr{
-  font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.06em;
+  font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.08em;
   background:linear-gradient(135deg,#f6ecd6,#d9b981 55%,#c39a62);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
 }
-.brand-txt .cn{font-size:11px;color:var(--ink2);letter-spacing:.22em}
+.brand-txt .cn{font-size:10.5px;color:var(--ink2);letter-spacing:.26em;margin-top:2px}
+/* 操作区：次要按钮弱化、主按钮突出，字距统一 */
+.topbar .btn-sm{letter-spacing:.08em}
+.topbar .btn-ghost{border-color:transparent;background:transparent;box-shadow:none;color:var(--ink2)}
+.topbar .btn-ghost:hover{border-color:var(--gold-l);background:var(--gold-p);color:var(--ink)}
+.topbar .live-pill{margin-left:2px}
+.topbar .btn-solid{margin-left:2px}
 .top-spacer{flex:1}
 .live-pill{
   display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:999px;
@@ -133,34 +140,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .view.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* ============ 通用排版 ============ */
+/* ============ 通用排版 · 法式请柬式居中页头 ============ */
 .eyebrow{font-family:var(--serif);font-style:italic;font-size:15px;letter-spacing:.16em;color:var(--gold)}
-.view-head{margin-bottom:26px}
+.view-head{margin:2px auto 32px;text-align:center;max-width:640px}
+.view-head .eyebrow{
+  display:block;font-style:italic;font-size:14px;letter-spacing:.26em;
+  text-transform:uppercase;margin-bottom:8px;opacity:.9;
+}
 .view-head h1{
-  font-family:var(--serif);font-size:clamp(28px,3.4vw,40px);font-weight:700;margin:2px 0 6px;letter-spacing:.04em;
+  font-family:var(--serif);font-size:clamp(30px,3.8vw,44px);font-weight:700;
+  margin:2px 0 4px;letter-spacing:.08em;line-height:1.2;
   background:linear-gradient(135deg,var(--ink) 0%,#e6d5b3 60%,var(--gold) 100%);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
 }
-.view-head .orn{display:flex;align-items:center;gap:12px;margin:8px 0}
-.view-head .orn i{flex:1;max-width:150px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-l),transparent)}
-.view-head .orn b{color:var(--gold);font-weight:400;font-size:11px}
-.view-head p{color:var(--ink2);margin:0;font-size:13.8px}
+.view-head .orn{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto}
+.view-head .orn i{flex:0 1 96px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-l),transparent)}
+.view-head .orn b{color:var(--gold);font-weight:400;font-size:12px}
+.view-head p{color:var(--ink2);margin:4px auto 0;font-size:13.5px;letter-spacing:.03em;max-width:50ch}
 .card{
   background:linear-gradient(158deg,var(--paper) 0%,var(--paper2) 100%);
   border:1px solid var(--line);border-radius:14px;
-  padding:20px 22px;box-shadow:inset 0 1px 0 rgba(233,205,151,.07),var(--shadow-s);
+  padding:22px 24px;box-shadow:inset 0 1px 0 rgba(233,205,151,.07),var(--shadow-s);
   position:relative;
 }
 .card::before{
-  content:"";position:absolute;left:22px;right:22px;top:0;height:1px;pointer-events:none;
+  content:"";position:absolute;left:24px;right:24px;top:0;height:1px;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(217,185,129,.26),transparent);
 }
-.card + .card{margin-top:16px}
+.card + .card{margin-top:18px}
+/* 卡片标题：法文小字在上、中文主标在下，法式菜单分层 */
 .card-title{
-  font-family:var(--serif);font-size:19px;font-weight:700;margin:0 0 14px;
-  display:flex;align-items:center;gap:9px;padding-bottom:10px;border-bottom:1px solid var(--line2);
+  font-family:var(--serif);font-size:20px;font-weight:700;margin:0 0 16px;
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px;
+  padding-bottom:12px;border-bottom:1px solid var(--line2);letter-spacing:.05em;
 }
-.card-title .fr{font-style:italic;color:var(--gold);font-weight:400;font-size:16px}
+.card-title .fr{
+  flex:0 0 100%;font-style:italic;color:var(--gold);font-weight:400;
+  font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;line-height:1.3;
+}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .muted{color:var(--ink2)}
@@ -473,15 +490,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hall-mask{position:absolute;inset:0;z-index:8;background:rgba(12,11,10,.93);backdrop-filter:blur(10px);display:none;overflow-y:auto;color:#efe9dc}
 .hall-mask.show{display:block;animation:fade .28s ease}
 .hall-wrap{max-width:940px;margin:0 auto;padding:44px 32px 60px}
-.hall-head{text-align:center;margin-bottom:28px}
-.hall-head .eyebrow{font-family:var(--serif);font-style:italic;color:#c9a86a;letter-spacing:.16em;font-size:15px}
-.hall-head h2{font-family:var(--serif);font-size:clamp(28px,3.6vw,42px);margin:4px 0;color:#f5efe2}
-.hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-.hall-card{background:rgba(255,255,255,.045);border:1px solid rgba(201,168,106,.32);border-radius:14px;padding:20px 16px;text-align:center;cursor:pointer;transition:.25s}
-.hall-card:hover{transform:translateY(-4px);border-color:#c9a86a;background:rgba(201,168,106,.10)}
-.hall-card .hc-sym{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;border:1px solid rgba(201,168,106,.5);background:rgba(201,168,106,.12);display:grid;place-items:center;font-family:var(--serif);font-size:20px;color:#e6cf9d}
-.hall-card .hc-t{font-family:var(--serif);font-size:17px;font-weight:700;color:#f5efe2}
-.hall-card .hc-d{font-size:11.5px;color:#b7ad9c;margin-top:3px}
+.hall-head{text-align:center;margin-bottom:34px}
+.hall-head .eyebrow{font-family:var(--serif);font-style:italic;color:#c9a86a;letter-spacing:.28em;font-size:14px;text-transform:uppercase}
+.hall-head h2{font-family:var(--serif);font-size:clamp(30px,3.8vw,44px);margin:6px 0 8px;color:#f5efe2;letter-spacing:.1em;font-weight:700}
+.hall-head p{letter-spacing:.05em;opacity:.85}
+/* 门厅请柬式花饰分隔线 */
+.hall-head::before{
+  content:"❦";display:block;color:#c9a86a;font-family:var(--serif);font-size:15px;
+  margin:0 auto 12px;letter-spacing:0;opacity:.85;
+}
+.hall-head::after{
+  content:"";display:block;width:130px;height:1px;margin:14px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(201,168,106,.55),transparent);
+}
+.hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.hall-card{
+  background:rgba(255,255,255,.045);border:1px solid rgba(201,168,106,.32);border-radius:14px;
+  padding:24px 16px 20px;text-align:center;cursor:pointer;transition:.28s;
+  position:relative;overflow:hidden;
+}
+.hall-card::after{
+  content:"";position:absolute;left:18px;right:18px;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,168,106,.34),transparent);
+  opacity:0;transition:.28s;
+}
+.hall-card:hover{transform:translateY(-5px);border-color:#c9a86a;background:rgba(201,168,106,.10);box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.hall-card:hover::after{opacity:1}
+.hall-card .hc-sym{width:50px;height:50px;margin:0 auto 12px;border-radius:50%;border:1px solid rgba(201,168,106,.5);background:rgba(201,168,106,.12);display:grid;place-items:center;font-family:var(--serif);font-size:21px;color:#e6cf9d}
+.hall-card .hc-t{font-family:var(--serif);font-size:18px;font-weight:700;color:#f5efe2;letter-spacing:.06em}
+.hall-card .hc-d{font-size:11.5px;color:#b7ad9c;margin-top:4px;letter-spacing:.03em}
 .hall-close{all:unset;cursor:pointer;position:absolute;right:26px;top:22px;font-size:13px;color:#dfd3bd;border:1px solid rgba(201,168,106,.4);border-radius:999px;padding:6px 15px;background:rgba(255,255,255,.05)}
 .hall-tools{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:18px;padding-top:16px;border-top:1px solid rgba(201,168,106,.22)}
 .ht-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border-radius:999px;border:1px solid rgba(201,168,106,.45);background:rgba(255,255,255,.05);color:#e8dcc6;font-size:12.5px;text-decoration:none;cursor:pointer;transition:.2s;font-family:var(--sans)}
@@ -561,6 +598,8 @@ body.theme-light .ht-btn:hover{border-color:#a89066;color:#2e2b27;background:#fa
 
 /* ============ 录播日历 ============ */
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cal-head .card-title{flex-wrap:nowrap;align-items:center;padding-bottom:0;border-bottom:none;gap:8px}
+.cal-head .card-title .fr{flex:0 0 auto;font-size:13px;letter-spacing:.12em}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal-dow{text-align:center;font-size:11.5px;letter-spacing:.1em;color:var(--ink3);padding:4px 0}
 .cal-dow .dow-short{display:none}
