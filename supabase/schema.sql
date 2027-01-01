@@ -14,9 +14,9 @@ create table if not exists app_config (
   key   text primary key,
   value jsonb not null
 );
--- 初始店长口令 aube2027（MD5）；在店长设置里可改
+-- 初始店长口令 070844（MD5）；在店长设置里可改
 insert into app_config(key,value) values
-  ('manager_pass_hash', to_jsonb(md5('aube2027'))),
+  ('manager_pass_hash', to_jsonb(md5('070844'))),
   ('settings', '{"mailbox":{"open":false,"title":"","desc":""},"captain":{"month":"","title":"","note":""},"manualLive":null,"proxyUrl":""}'::jsonb)
 on conflict (key) do nothing;
 
