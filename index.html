@@ -1425,8 +1425,15 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
   var DEFAULT_SYNC={on:true,url:'https://env-d3g7pxdak50eb4ab3.api.tcloudbasegateway.com/v1/rdb/rest',
     key:'eyJhbGciOiJSUzI1NiIsImtpZCI6ImExZjk1MjYzLWM1N2UtNDNmOS05ODQ4LTM0YmU1MzVmMzQ1ZCJ9.eyJpc3MiOiJodHRwczovL2Vudi1kM2c3cHhkYWs1MGViNGFiMy5hcC1zaGFuZ2hhaS50Y2ItYXBpLnRlbmNlbnRjbG91ZGFwaS5jb20iLCJzdWIiOiJhbm9uIiwiYXVkIjoiZW52LWQzZzdweGRhazUwZWI0YWIzIiwiZXhwIjo0MDcwOTA2NTE3LCJpYXQiOjE3OTg3NTkzMTcsIm5vbmNlIjoiMTlWSmNxZHpSNHl4SW5YalhkZDhZQSIsImF0X2hhc2giOiIxOVZKY3FkelI0eXhJblhqWGRkOFlBIiwibmFtZSI6IkFub255bW91cyIsInNjb3BlIjoiYW5vbnltb3VzIiwicHJvamVjdF9pZCI6ImVudi1kM2c3cHhkYWs1MGViNGFiMyIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.fcQ0CZQ7dTFN9vSlwA6uBByc97PiBaII-cDXDxOz8wXweMxA9WlLaxWmRHNLG7_L577Mkca2uioedJ3ttE2-Ijx9T0zGC-Gp67X87qvCOfPAViFZ3_e3Y2Ux26BzOdmQLg0DY9JVmLpUTL6cgxG-VaPsbKtASQHaR89fah-Um1L61wGiHeWHJysvY9f46q_RxXuYJVwTDO6nb3bGVU2EN2BFDQ85DTRzygv_Twgh0QUZFnoKn1-KULnoonM1tj-7g2VVDBOcYPVWsLlVPU9bh6yiESR00au2LnnXF_6HFuc9Wnyka-9Ed8Q0DF6mjrnpfolnyBkVzSqmIv1LardoF_PyR3nGUN1cB_vv4vH1HpV32MVa87_I8KCdJdT6_t-dAbxrERbwe7kA4REz7POOsIOQHra1vC8s1JXaqTp2Lab3bKguLJhr7k2CzMlbI9jk6MsYnSznLijCwLEXlz2XThCD_jR_V8_DhLl9InEt4P8vEawMQEF0lCQhfbRc75Wikd9hYpIDJr9JSfEjns-kMOcRYIS4b6fdGaUcss4bwCC_wCwjR5WBVmLWlbDSyegcDGMt67JhN9vzJI6i5Ja7nrChHQpXLHduyYGE7A4LHeq_HtfeQr-KJTVIJ8W9hJ1K9e-Bv14u7DbJCgrnDJGVNa8qNiDBDjGzOMTL0ie6vOY',
     mode:'cloudbase'};
-  var SYNC=(function(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||DEFAULT_SYNC;}
-    catch(e){return DEFAULT_SYNC;}})();
+  var SYNC=(function(){
+    try{
+      var c=JSON.parse(localStorage.getItem(SYNC_KEY));
+      if(!c)return DEFAULT_SYNC;
+      if(c.on===false)return c; // 用户主动关闭同步时尊重
+      // 本地残留失效/不完整的云端配置时自动纠正为内置默认
+      if(!c.url||!c.key||(c.mode==='cloudbase'&&c.url.indexOf('env-d3g7pxdak50eb4ab3')<0))return DEFAULT_SYNC;
+      return c;
+    }catch(e){return DEFAULT_SYNC;}})();
   function saveSync(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(SYNC));}catch(e){}}
   var BE=!!(SYNC.on&&SYNC.url);
   var SUPA_URL=SYNC.url||'';
@@ -2937,11 +2944,21 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
   function sendCode(phone,labelEl){
     if(!/^1[3-9]\d{9}$/.test(phone)){toast('请输入正确的 11 位手机号');return false;}
     if(BE){
-      rpc('request_code',{p_phone:phone}).then(function(code){
-        regCode=String(code);regPhone=phone;
-        if(labelEl)labelEl.textContent='演示验证码：'+regCode+'（服务端生成，无真实短信通道）';
-        toast('验证码已生成，见下方提示');
-      }).catch(function(e){toast('获取验证码失败：'+e.message);});
+      var askCode=function(allowRestore){
+        rpc('request_code',{p_phone:phone}).then(function(code){
+          regCode=String(code);regPhone=phone;
+          if(labelEl)labelEl.textContent='演示验证码：'+regCode+'（服务端生成，无真实短信通道）';
+          toast('验证码已生成，见下方提示');
+        }).catch(function(e){
+          // 若本地配置与内置默认不一致，自动恢复默认并重试一次
+          if(allowRestore&&JSON.stringify(SYNC)!==JSON.stringify(DEFAULT_SYNC)){
+            SYNC=Object.assign({},DEFAULT_SYNC);SUPA_URL=SYNC.url;SUPA_KEY=SYNC.key;saveSync();
+            askCode(false);return;
+          }
+          toast('获取验证码失败：'+(e&&e.message||'网络异常')+'，请检查网络后重试');
+        });
+      };
+      askCode(true);
       return true;
     }
     regCode=String(Math.floor(100000+Math.random()*900000));
