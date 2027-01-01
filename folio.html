@@ -256,7 +256,7 @@ const RAW=[
   ['❧','羽毛积分','Les Plumes','客人互动','#2a3324','#1c2316','#e8ecd9','签到、发帖、请喝一杯……攒起羽毛，换一杯店长亲手冲的咖啡。','150 兑换','feathers'],
   ['✦','留言箱','Boîte aux Lettres','客人互动','#332a1e','#231c13','#efe6d2','一封封翻开的隐藏留言，背面写着没说出口的话，等你轻轻翻牌。','翻牌查看','mailbox']
 ];
-const BOOKS=RAW.map((b,i)=>({sym:b[0],t:b[1],fr:b[2],cat:b[3],bg:b[4],sp:b[5],end:b[6],note:b[7],meta:b[8],go:b[9],
+const BOOKS=RAW.map((b,i)=>({i:i,sym:b[0],t:b[1],fr:b[2],cat:b[3],bg:b[4],sp:b[5],end:b[6],note:b[7],meta:b[8],go:b[9],
   seed:Math.sin(i*91.7)*.5+.5,tilt:[-14,11,-7,15,-12,9,-16,10,-6,13][i]}));
 const CATS=['走进店里','客人互动'];
 const N=BOOKS.length;
@@ -343,7 +343,7 @@ function targets(){
 }
 
 /* ---------- 弹簧物理与渲染 ---------- */
-const K={x:14,y:14,z:16,rx:16,ry:16,rz:14,s:170,o:11,open:11},C={x:18,y:18,z:18,rx:18,ry:18,rz:18,s:21,o:20,open:20};
+const K={x:14,y:14,z:16,rx:16,ry:16,rz:14,s:170,o:16,open:18},C={x:18,y:18,z:18,rx:18,ry:18,rz:18,s:21,o:8,open:9};
 function tick(dt){
   const now=performance.now()*.001;
   if(!drag&&!stageDrag&&!focusB&&mode==='orbit'){phase+=phaseV*dt*.03;phaseV*=.93;dt*60;}
@@ -368,8 +368,11 @@ function tick(dt){
 /* ---------- 循环与入场 ---------- */
 let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;
-  if(intro<1){intro=Math.min(1,intro+dt*.9);BOOKS.forEach((b,i)=>{const d=Math.max(0,intro*N-i*.45);
-    b.p.s=.2+d*.8*(2-d);b.p.o=Math.min(1,d*1.3);b.v.y-=d<.2?3:0;});}
+  if(intro<1){intro=Math.min(1,intro+dt*.9);BOOKS.forEach((b,i)=>{
+    const d=Math.max(0,intro*N-i*.45);
+    if(d>0&&!b.introDone){b.introDone=true;b.v.y-=8;b.v.s+=2.2;} // 逐本触发一次弹出冲量，随后由弹簧收敛
+    if(!b.introDone){b.p.s=.15;b.p.o=0;}
+  });}
   tick(dt);requestAnimationFrame(loop);}
 document.fonts.ready.then(()=>{t0=performance.now();last=t0;requestAnimationFrame(loop);});
 
