@@ -487,42 +487,137 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h3-sparkle b{position:absolute;display:block;width:10px;height:14px;background:linear-gradient(135deg,#e8cf9d,#a97f47);border-radius:80% 0 80% 0;opacity:0;filter:drop-shadow(0 0 6px rgba(224,190,124,.55));animation:petalFall linear infinite}
 @keyframes h3float{0%{transform:translateY(0) scale(.5);opacity:0}18%{opacity:.9}82%{opacity:.75}100%{transform:translateY(-110px) scale(1.1);opacity:0}}
 @keyframes petalFall{0%{transform:translate(0,-40px) rotate(0deg);opacity:0}12%{opacity:.85}88%{opacity:.7}100%{transform:translate(60px,105vh) rotate(420deg);opacity:0}}
-.hall-mask{position:absolute;inset:0;z-index:8;background:rgba(12,11,10,.93);backdrop-filter:blur(10px);display:none;overflow-y:auto;color:#efe9dc}
-.hall-mask.show{display:block;animation:fade .28s ease}
-.hall-wrap{max-width:940px;margin:0 auto;padding:44px 32px 60px}
-.hall-head{text-align:center;margin-bottom:34px}
-.hall-head .eyebrow{font-family:var(--serif);font-style:italic;color:#c9a86a;letter-spacing:.28em;font-size:14px;text-transform:uppercase}
-.hall-head h2{font-family:var(--serif);font-size:clamp(30px,3.8vw,44px);margin:6px 0 8px;color:#f5efe2;letter-spacing:.1em;font-weight:700}
-.hall-head p{letter-spacing:.05em;opacity:.85}
+/* ============ 门厅 · 拱门长廊（Galerie des Portes） ============ */
+.hall-mask{
+  position:absolute;inset:0;z-index:8;overflow-y:auto;color:#efe9dc;display:none;
+  background:
+    radial-gradient(ellipse at 50% 6%,rgba(201,168,106,.13),transparent 55%),
+    radial-gradient(ellipse at 12% 92%,rgba(201,141,132,.08),transparent 50%),
+    rgba(12,11,10,.95);
+  backdrop-filter:blur(12px);
+}
+.hall-mask.show{display:block;animation:hallCurtain .5s cubic-bezier(.22,.8,.25,1) both}
+@keyframes hallCurtain{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+/* 缓缓扫过的暖光 */
+.hall-mask::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(108deg,transparent 32%,rgba(233,205,151,.06) 46%,rgba(255,244,220,.10) 50%,rgba(233,205,151,.05) 54%,transparent 68%);
+  background-size:240% 100%;animation:hallSweep 13s ease-in-out infinite;
+}
+@keyframes hallSweep{0%,10%{background-position:130% 0}70%,100%{background-position:-60% 0}}
+.hall-wrap{max-width:980px;margin:0 auto;padding:44px 32px 60px;position:relative;z-index:1}
+.hall-head{text-align:center;margin-bottom:36px}
+.hall-head .eyebrow{font-family:var(--serif);font-style:italic;color:#c9a86a;letter-spacing:.28em;font-size:14px;text-transform:uppercase;animation:hallRise .7s .05s both}
+.hall-head h2{font-family:var(--serif);font-size:clamp(30px,3.8vw,44px);margin:8px 0 8px;color:#f5efe2;letter-spacing:.1em;font-weight:700;animation:hallRise .7s .16s both}
+.hall-head p{letter-spacing:.05em;opacity:.85;animation:hallRise .7s .3s both}
 /* 门厅请柬式花饰分隔线 */
 .hall-head::before{
-  content:"❦";display:block;color:#c9a86a;font-family:var(--serif);font-size:15px;
-  margin:0 auto 12px;letter-spacing:0;opacity:.85;
+  content:"❦";display:block;color:#c9a86a;font-family:var(--serif);font-size:16px;
+  margin:0 auto 10px;letter-spacing:0;opacity:.85;animation:hallPop .7s both;
 }
 .hall-head::after{
   content:"";display:block;width:130px;height:1px;margin:14px auto 0;
-  background:linear-gradient(90deg,transparent,rgba(201,168,106,.55),transparent);
+  background:linear-gradient(90deg,transparent,rgba(201,168,106,.6),transparent);
+  animation:hallLine .8s .24s both;
 }
+@keyframes hallRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes hallPop{from{opacity:0;transform:scale(.4) rotate(-35deg)}to{opacity:.85;transform:none}}
+@keyframes hallLine{from{opacity:0;transform:scaleX(.15)}to{opacity:1;transform:none}}
 .hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
 .hall-card{
-  background:rgba(255,255,255,.045);border:1px solid rgba(201,168,106,.32);border-radius:14px;
-  padding:24px 16px 20px;text-align:center;cursor:pointer;transition:.28s;
-  position:relative;overflow:hidden;
+  --d:0ms;
+  background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(201,168,106,.3);border-radius:16px;
+  padding:24px 16px 18px;text-align:center;cursor:pointer;position:relative;overflow:hidden;
+  animation:hallCardIn .62s cubic-bezier(.22,.9,.28,1.12) both;
+  animation-delay:calc(320ms + var(--d));
+  transition:transform .32s cubic-bezier(.22,.9,.28,1),border-color .3s,box-shadow .32s,background .3s;
 }
+@keyframes hallCardIn{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}
+/* 悬停扫光 */
+.hall-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(115deg,transparent 30%,rgba(233,205,151,.14) 48%,rgba(255,246,225,.2) 50%,rgba(233,205,151,.1) 52%,transparent 70%);
+  background-size:220% 100%;background-position:130% 0;transition:background-position .75s ease;
+}
+.hall-card:hover::before{background-position:-60% 0}
+/* 底部金线展开 */
 .hall-card::after{
-  content:"";position:absolute;left:18px;right:18px;bottom:0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(201,168,106,.34),transparent);
-  opacity:0;transition:.28s;
+  content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(217,185,129,.7),transparent);
+  transform:scaleX(0);transition:transform .35s ease;
 }
-.hall-card:hover{transform:translateY(-5px);border-color:#c9a86a;background:rgba(201,168,106,.10);box-shadow:0 12px 30px rgba(0,0,0,.28)}
-.hall-card:hover::after{opacity:1}
-.hall-card .hc-sym{width:50px;height:50px;margin:0 auto 12px;border-radius:50%;border:1px solid rgba(201,168,106,.5);background:rgba(201,168,106,.12);display:grid;place-items:center;font-family:var(--serif);font-size:21px;color:#e6cf9d}
+.hall-card:hover::after{transform:scaleX(1)}
+.hall-card:hover{
+  transform:translateY(-7px);border-color:#d9b981;
+  background:linear-gradient(165deg,rgba(201,168,106,.16),rgba(201,168,106,.05));
+  box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 28px rgba(201,168,106,.14);
+}
+.hall-card:active{transform:translateY(-2px) scale(.98)}
+/* 左上角编号 */
+.hall-card .hc-no{
+  position:absolute;left:12px;top:10px;font-family:var(--serif);font-size:11px;
+  letter-spacing:.1em;color:rgba(201,168,106,.5);transition:color .3s;z-index:1;
+}
+.hall-card:hover .hc-no{color:#e6cf9d}
+/* 拱门图标龛 */
+.hall-card .hc-arch{
+  width:56px;height:62px;margin:2px auto 12px;border-radius:28px 28px 12px 12px;
+  border:1px solid rgba(201,168,106,.45);background:rgba(201,168,106,.09);
+  display:grid;place-items:center;position:relative;
+  transition:transform .35s cubic-bezier(.22,.9,.28,1.2),background .3s,border-color .3s,box-shadow .35s;
+}
+.hall-card .hc-arch::after{
+  content:"";position:absolute;inset:4px;border-radius:24px 24px 9px 9px;
+  border:1px solid rgba(201,168,106,.22);pointer-events:none;
+}
+.hall-card .hc-sym{
+  font-family:var(--serif);font-size:22px;color:#e6cf9d;line-height:1;
+  transition:transform .35s cubic-bezier(.22,.9,.28,1.4),text-shadow .3s;
+}
+.hall-card:hover .hc-arch{
+  transform:translateY(-2px) scale(1.07);border-color:#e6cf9d;
+  background:rgba(201,168,106,.18);box-shadow:0 0 22px rgba(201,168,106,.28);
+}
+.hall-card:hover .hc-sym{transform:scale(1.14) rotate(-6deg);text-shadow:0 0 12px rgba(230,207,157,.6)}
+.hall-card .hc-fr{
+  font-family:var(--serif);font-style:italic;font-size:11px;letter-spacing:.16em;
+  color:rgba(201,168,106,.8);text-transform:uppercase;margin-bottom:3px;
+}
 .hall-card .hc-t{font-family:var(--serif);font-size:18px;font-weight:700;color:#f5efe2;letter-spacing:.06em}
 .hall-card .hc-d{font-size:11.5px;color:#b7ad9c;margin-top:4px;letter-spacing:.03em}
-.hall-close{all:unset;cursor:pointer;position:absolute;right:26px;top:22px;font-size:13px;color:#dfd3bd;border:1px solid rgba(201,168,106,.4);border-radius:999px;padding:6px 15px;background:rgba(255,255,255,.05)}
-.hall-tools{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:18px;padding-top:16px;border-top:1px solid rgba(201,168,106,.22)}
-.ht-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border-radius:999px;border:1px solid rgba(201,168,106,.45);background:rgba(255,255,255,.05);color:#e8dcc6;font-size:12.5px;text-decoration:none;cursor:pointer;transition:.2s;font-family:var(--sans)}
-.ht-btn:hover{border-color:#d9b981;background:rgba(201,168,106,.16)}
+.hall-card .hc-enter{
+  display:inline-block;margin-top:10px;font-size:11px;letter-spacing:.1em;color:#e6cf9d;
+  opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;
+}
+.hall-card .hc-enter b{display:inline-block;transition:transform .3s}
+.hall-card:hover .hc-enter{opacity:1;transform:none}
+.hall-card:hover .hc-enter b{transform:translateX(4px)}
+.hall-close{
+  all:unset;cursor:pointer;position:absolute;right:26px;top:22px;z-index:2;
+  font-size:13px;letter-spacing:.06em;color:#dfd3bd;border:1px solid rgba(201,168,106,.4);
+  border-radius:999px;padding:7px 16px;background:rgba(255,255,255,.05);
+  transition:.25s;animation:hallRise .6s both;
+}
+.hall-close:hover{border-color:#d9b981;background:rgba(201,168,106,.16);transform:translateX(-2px)}
+.hall-tools{
+  display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:22px;
+  padding-top:18px;border-top:1px solid rgba(201,168,106,.22);
+}
+.ht-btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 15px;
+  border-radius:999px;border:1px solid rgba(201,168,106,.45);background:rgba(255,255,255,.05);
+  color:#e8dcc6;font-size:12.5px;letter-spacing:.04em;text-decoration:none;cursor:pointer;
+  transition:.25s;font-family:var(--sans);position:relative;overflow:hidden;
+  animation:hallRise .6s both;animation-delay:calc(620ms + var(--d,0ms));
+}
+.hall-tools .ht-btn:nth-child(1){--d:0ms}
+.hall-tools .ht-btn:nth-child(2){--d:60ms}
+.hall-tools .ht-btn:nth-child(3){--d:120ms}
+.hall-tools .ht-btn:nth-child(4){--d:180ms}
+.hall-tools .ht-btn:nth-child(5){--d:240ms}
+.hall-tools .ht-btn:nth-child(6){--d:300ms}
+.ht-btn:hover{border-color:#d9b981;background:rgba(201,168,106,.16);transform:translateY(-2px)}
 body.theme-light .hall-tools{border-top-color:#e6e0d6}
 body.theme-light .ht-btn{border-color:#e6e0d6;background:#fff;color:#6f6860}
 body.theme-light .ht-btn:hover{border-color:#a89066;color:#2e2b27;background:#faf6ee}
@@ -726,14 +821,31 @@ body.theme-light .h3-orb{background:rgba(255,255,255,.82);border-color:rgba(168,
 body.theme-light .h3-orb:hover{background:rgba(168,144,102,.14);border-color:#a89066}
 body.theme-light .h3-orb .os{color:#a89066}
 body.theme-light .h3-orb .ot{color:#6f6860}
-body.theme-light .hall-mask{background:rgba(250,248,244,.95);color:#2e2b27}
+body.theme-light .hall-mask{
+  background:
+    radial-gradient(ellipse at 50% 6%,rgba(214,178,116,.10),transparent 55%),
+    radial-gradient(ellipse at 12% 92%,rgba(201,141,132,.06),transparent 50%),
+    rgba(250,248,244,.96);
+  color:#2e2b27;
+}
 body.theme-light .hall-head h2{color:#2e2b27}
 body.theme-light .hall-head .eyebrow{color:#a89066}
-body.theme-light .hall-card{background:#fff;border-color:#e6e0d6;box-shadow:var(--shadow-s)}
-body.theme-light .hall-card:hover{border-color:#a89066;background:#faf6ee}
+body.theme-light .hall-head::before,body.theme-light .hall-head::after{color:#a89066}
+body.theme-light .hall-card{background:linear-gradient(165deg,#fff,#fbf8f2);border-color:#e6e0d6;box-shadow:var(--shadow-s)}
+body.theme-light .hall-card:hover{
+  border-color:#a89066;background:linear-gradient(165deg,#faf6ee,#f5efe3);
+  box-shadow:0 16px 36px rgba(80,66,48,.14),0 0 22px rgba(168,144,102,.14);
+}
+body.theme-light .hall-card .hc-no{color:rgba(168,144,102,.55)}
+body.theme-light .hall-card:hover .hc-no{color:#8f7852}
+body.theme-light .hall-card .hc-arch{border-color:#dbd0bc;background:var(--gold-p)}
+body.theme-light .hall-card .hc-arch::after{border-color:rgba(168,144,102,.22)}
+body.theme-light .hall-card:hover .hc-arch{border-color:#a89066;background:#f0e8d8;box-shadow:0 0 18px rgba(168,144,102,.2)}
+body.theme-light .hall-card .hc-sym{color:#a89066}
+body.theme-light .hall-card .hc-fr{color:#a89066}
 body.theme-light .hall-card .hc-t{color:#2e2b27}
 body.theme-light .hall-card .hc-d{color:#6f6860}
-body.theme-light .hall-card .hc-sym{color:#a89066;background:var(--gold-p)}
+body.theme-light .hall-card .hc-enter{color:#9b6b63}
 body.theme-light .hall-close{color:#6f6860;border-color:#e6e0d6;background:#fff}
 body.theme-light .h3-sparkle i{background:radial-gradient(circle,#fff,#bfa679);box-shadow:0 0 8px rgba(168,144,102,.55)}
 body.theme-light #trail{mix-blend-mode:multiply}
@@ -827,15 +939,22 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   .modal{width:100%;max-width:none;border-radius:20px 20px 0 0;max-height:88dvh;overflow-y:auto;padding:22px 18px calc(24px + env(safe-area-inset-bottom,0px))}
   .lightbox-img{max-height:70dvh}
 
-  /* 门厅：两列卡片，顶部留出关闭按钮空间 */
-  .hall-wrap{padding:56px 16px 40px}
+  /* 门厅：两列拱门卡片，顶部留出关闭按钮空间 */
+  .hall-wrap{padding:58px 16px 40px}
   .hall-grid{grid-template-columns:repeat(2,1fr);gap:10px}
-  .hall-card{padding:16px 10px}
-  .hall-card .hc-sym{width:40px;height:40px;font-size:18px}
+  .hall-card{padding:18px 10px 14px}
+  .hall-card .hc-no{font-size:10px;left:9px;top:8px}
+  .hall-card .hc-arch{width:46px;height:50px;border-radius:24px 24px 10px 10px;margin:2px auto 8px}
+  .hall-card .hc-arch::after{border-radius:20px 20px 7px 7px;inset:3px}
+  .hall-card .hc-sym{font-size:18px}
+  .hall-card .hc-fr{font-size:9.5px;letter-spacing:.1em}
   .hall-card .hc-t{font-size:15px}
+  .hall-card .hc-d{font-size:10.5px}
+  .hall-card .hc-enter{display:none}
   .hall-close{right:14px;top:14px;min-height:38px;padding:6px 14px}
-  .hall-head{margin-bottom:18px}
+  .hall-head{margin-bottom:22px}
   .hall-head h2{font-size:26px}
+  .hall-tools .ht-btn{min-height:40px}
 
   /* 首页：logo 与入口在竖屏重新排布，避免与圆形快捷入口重叠 */
   .hero3d{height:calc(100dvh - 52px - 58px - env(safe-area-inset-bottom,0px));min-height:460px}
@@ -2774,29 +2893,42 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
 
   /* ---------- 主页门厅（集中选择所有栏目） ---------- */
   var HALL=[
-    ['program','Ⅰ','本周节目单','看看接下来播什么'],
-    ['journal','Ⅱ','店长日志','每日手记与小票'],
-    ['videos','▷','视频鉴赏','投递想让店长看的'],
-    ['whispers','✉','悄悄话','仅你与店长可见'],
-    ['forum','☕','客人论坛','常客们的茶水间'],
-    ['feathers','❧','羽毛积分','签到攒羽毛换咖啡'],
-    ['mailbox','✦','留言箱','翻牌查看隐藏留言'],
-    ['recordings','▦','录播日历','按月回看直播录播'],
-    ['captain','♛','当月舰长回馈','店长的感谢与回馈'],
-    ['about','Ⅲ','关于店长','双形态透明底形象']
+    ['program','Ⅰ','本周节目单','看看接下来播什么','La Programmation'],
+    ['journal','Ⅱ','店长日志','每日手记与小票','Le Journal'],
+    ['videos','▷','视频鉴赏','投递想让店长看的','Cinéma'],
+    ['whispers','✉','悄悄话','仅你与店长可见','Confidences'],
+    ['forum','☕','客人论坛','常客们的茶水间','Le Salon'],
+    ['feathers','❧','羽毛积分','签到攒羽毛换咖啡','Les Plumes'],
+    ['mailbox','✦','留言箱','翻牌查看隐藏留言','Boîte aux Lettres'],
+    ['recordings','▦','录播日历','按月回看直播录播','Archives'],
+    ['captain','♛','当月舰长回馈','店长的感谢与回馈','Mécènes'],
+    ['about','Ⅲ','关于店长','双形态透明底形象','À Propos']
   ];
   function buildHall(){
     var g=document.getElementById('hallGrid');if(!g)return;
-    g.innerHTML=HALL.map(function(x){
-      return '<div class="hall-card" data-go="'+x[0]+'"><div class="hc-sym">'+x[1]+'</div>'
-        +'<div class="hc-t">'+x[2]+'</div><div class="hc-d">'+x[3]+'</div></div>';
+    g.innerHTML=HALL.map(function(x,i){
+      var no=('0'+(i+1)).slice(-2);
+      var delay=(i*65)+'ms';
+      return '<div class="hall-card" data-go="'+x[0]+'" style="--d:'+delay+'">'
+        +'<span class="hc-no">'+no+'</span>'
+        +'<div class="hc-arch"><span class="hc-sym">'+x[1]+'</span></div>'
+        +'<div class="hc-fr">'+x[4]+'</div>'
+        +'<div class="hc-t">'+x[2]+'</div>'
+        +'<div class="hc-d">'+x[3]+'</div>'
+        +'<span class="hc-enter">推门进入 <b>→</b></span></div>';
     }).join('');
     // 门厅卡片点击后由 go() 关闭遮罩；此处再次绑定以确保
     g.querySelectorAll('[data-go]').forEach(function(c){
       c.addEventListener('click',function(){go(c.dataset.go);});
     });
   }
-  function openHall(){go('home');document.getElementById('hallMask').classList.add('show');}
+  function openHall(){
+    go('home');
+    var hm=document.getElementById('hallMask');
+    hm.classList.remove('show');
+    void hm.offsetWidth; // 强制重排，让每次打开都重播入场动画
+    hm.classList.add('show');
+  }
   document.getElementById('hallBtn').addEventListener('click',openHall);
   document.getElementById('topHallBtn').addEventListener('click',openHall);
   document.getElementById('homeBrand').addEventListener('click',function(){go('home');});
