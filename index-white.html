@@ -259,6 +259,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   font-family:var(--serif);font-size:38px;color:var(--gold);margin:10px 0;
 }
 .url-line{font-size:12px;color:var(--rose);word-break:break-all}
+/* 站内嵌入视频播放器 */
+.video-embed{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000;margin:10px 0}
+.video-embed iframe,.video-embed video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.video-embed .ve-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,var(--gold-p),var(--rose-p));color:var(--ink);text-align:center;padding:16px}
+.video-embed .ve-fallback .ve-ico{font-family:var(--serif);font-size:38px;color:var(--gold)}
+.video-embed .ve-fallback a{font-size:12.5px;color:var(--rose);text-decoration:underline;word-break:break-all}
+.video-embed .ve-src{position:absolute;right:8px;top:8px;z-index:2;font-size:10px;letter-spacing:.06em;background:rgba(0,0,0,.55);color:#f3e6cc;border-radius:999px;padding:3px 9px}
 .reply-box{
   margin-top:12px;padding:12px 14px;border-left:3px solid var(--gold);background:var(--gold-p);
   border-radius:0 10px 10px 0;font-size:13.5px;
@@ -911,16 +918,16 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
           <span class="eyebrow">Cinéma · 视频鉴赏</span>
           <h1>视频鉴赏</h1>
           <div class="orn"><i></i><b>❦</b><i></i></div>
-          <p>把想让店长鉴赏的视频链接贴上来 · 投稿 +1 羽毛</p>
+          <p>分享想让店长鉴赏的视频，直接在店里点开就能看 · 投稿 +1 羽毛</p>
         </div>
         <div class="card">
-          <h3 class="card-title"><span class="fr">Proposer</span> 投递视频链接</h3>
+          <h3 class="card-title"><span class="fr">Proposer</span> 分享视频</h3>
           <form id="videoForm">
             <div class="form-row">
               <div class="field"><label>称呼</label><input id="v-nick" maxlength="20" placeholder="匿名常客"></div>
               <div class="field"><label>视频标题 *</label><input id="v-title" maxlength="80" required placeholder="例：这段即兴太绝了"></div>
             </div>
-            <div class="field" style="margin-top:10px"><label>视频链接（B站 / YouTube 等）*</label><input id="v-url" type="url" required placeholder="https://..."></div>
+            <div class="field" style="margin-top:10px"><label>视频链接（B站 / YouTube / 视频直链，站内直接播放）*</label><input id="v-url" type="url" required placeholder="https://www.bilibili.com/video/BV..."></div>
             <div class="field" style="margin-top:10px"><label>想让店长看的原因（选填）</label><textarea id="v-note" maxlength="500" placeholder="比如：想听店长点评第 2 分钟的转音"></textarea></div>
             <div class="form-actions"><button class="btn btn-sm btn-solid" type="submit">投递给店长鉴赏</button></div>
           </form>
@@ -1870,6 +1877,37 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   document.getElementById('forumDetail').addEventListener('click',handleForumClick);
 
   /* ---------- 视频鉴赏 ---------- */
+  // 把分享链接解析为站内可直接播放的嵌入播放器
+  function videoEmbedHTML(url){
+    var u=String(url||'').trim();
+    var fallback=function(label){
+      return '<div class="video-embed"><div class="ve-fallback"><div class="ve-ico">▷</div>'
+        +'<div style="font-size:12.5px;color:var(--ink2)">'+esc(label||'该平台暂不支持站内播放')+'</div>'
+        +'<a href="'+esc(u)+'" target="_blank" rel="noopener">点此在新窗口观看 ↗</a></div></div>';
+    };
+    if(!/^https?:\/\//i.test(u))return fallback('链接无效');
+    // B站：BV 号 / av 号（含 b23.tv 短链里带 BV 号的情况）
+    var bv=/bilibili\.com\/video\/(BV[0-9A-Za-z]+)/i.exec(u)||/(BV[0-9A-Za-z]{8,})/i.exec(u);
+    if(bv)return '<div class="video-embed"><span class="ve-src">bilibili</span>'
+      +'<iframe src="https://player.bilibili.com/player.html?bvid='+encodeURIComponent(bv[1])+'&page=1&high_quality=1&danmaku=0" '
+      +'allowfullscreen="true" scrolling="no" frameborder="0" loading="lazy" referrerpolicy="no-referrer" title="B站视频播放"></iframe></div>';
+    var av=/bilibili\.com\/video\/av(\d+)/i.exec(u)||/bilibili\.com\/video\/.*?aid=(\d+)/i.exec(u);
+    if(av)return '<div class="video-embed"><span class="ve-src">bilibili</span>'
+      +'<iframe src="https://player.bilibili.com/player.html?aid='+encodeURIComponent(av[1])+'&page=1&high_quality=1&danmaku=0" '
+      +'allowfullscreen="true" scrolling="no" frameborder="0" loading="lazy" referrerpolicy="no-referrer" title="B站视频播放"></iframe></div>';
+    // YouTube：watch?v= / youtu.be/ / embed/
+    var yt=/youtube\.com\/watch\?[^\s]*?v=([A-Za-z0-9_-]{11})/i.exec(u)
+      ||/youtu\.be\/([A-Za-z0-9_-]{11})/i.exec(u)
+      ||/youtube\.com\/embed\/([A-Za-z0-9_-]{11})/i.exec(u);
+    if(yt)return '<div class="video-embed"><span class="ve-src">YouTube</span>'
+      +'<iframe src="https://www.youtube.com/embed/'+encodeURIComponent(yt[1])+'" '
+      +'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true" '
+      +'frameborder="0" loading="lazy" title="YouTube 视频播放"></iframe></div>';
+    // 直链视频文件
+    if(/\.(mp4|webm|ogg|ogv|m4v)(\?.*)?$/i.test(u))
+      return '<div class="video-embed"><span class="ve-src">视频</span><video src="'+esc(u)+'" controls preload="metadata" playsinline></video></div>';
+    return fallback('该链接暂不支持站内嵌入，可点击外部观看');
+  }
   function renderVideos(){
     var box=document.getElementById('videoList');
     document.getElementById('videoCount').textContent=S.videos.length;
@@ -1879,7 +1917,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
         +'<div class="item-top"><strong style="color:var(--ink)">'+esc(v.nick)+'</strong><span class="time">'+timeAgo(v.t)+'</span><span class="chip">待鉴赏</span>'
         +(S.managerMode?'<button class="edit-mini del" style="margin-left:auto" data-vdel="'+i+'">删除</button>':'')+'</div>'
         +'<div class="item-title">'+esc(v.title)+'</div>'
-        +'<div class="video-thumb">▷</div>'
+        +videoEmbedHTML(v.url)
         +'<div class="url-line"><a href="'+esc(safeUrl)+'" target="_blank" rel="noopener">'+esc(v.url)+' ↗</a></div>'
         +(v.note?'<p class="item-body" style="margin-top:8px">推荐语：'+esc(v.note)+'</p>':'')
         +'</article>';
