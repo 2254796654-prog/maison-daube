@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Maison d'Aube — 白屿光-Alba 的线上法式咖啡馆：节目单、店长日志、视频鉴赏、悄悄话、羽毛积分与留言箱。">
 <title>Maison d’Aube — 白屿光-Alba 的线上咖啡馆（白色版）</title>
+<link rel="preload" as="image" href="assets/hero-illustration-light.webp">
+<link rel="preload" as="image" href="assets/logo-alba-transparent.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -353,7 +355,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* 扩图铺满：cover 填满整个画面，彻底消除两侧黑框；整体下移让头顶不顶横栏 */
 .bh-bg-img{
   position:absolute;inset:0;
-  background:url('assets/hero-illustration.png') center 20% / cover no-repeat;
+  background:url('assets/hero-illustration.webp') center 20% / cover no-repeat;
   transform:translateY(4%);
 }
 /* 顶部柔化渐变：让头顶与顶部横栏之间留出呼吸空间 */
@@ -543,7 +545,7 @@ body.theme-light{
 }
 body.theme-light .hero3d{background:radial-gradient(ellipse at 60% 42%,#ffffff 0%,#f7f4ee 55%,#eee9df 100%);color:#2e2b27}
 body.theme-light .bh-bg{opacity:.96}
-body.theme-light .bh-bg-img{background-image:url('assets/hero-illustration-light.png')}
+body.theme-light .bh-bg-img{background-image:url('assets/hero-illustration-light.webp')}
 body.theme-light .bh-topfade{background:linear-gradient(to bottom,rgba(255,253,249,.94) 0%,rgba(255,253,249,.55) 42%,rgba(255,253,249,0) 100%)}
 body.theme-light .bh-bg::after{
   background:radial-gradient(ellipse at 60% 44%,rgba(255,253,248,.06) 60%,rgba(240,235,226,.35) 100%);
@@ -751,7 +753,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
           <div class="bh-topfade" aria-hidden="true"></div>
           <div class="bh-sheen" aria-hidden="true"></div>
           <div class="h3-sparkle" id="h3Sparkle" aria-hidden="true"></div>
-          <img class="bh-logo" src="assets/logo-alba-invert.png" alt="白屿光 Alba 标志">
+          <img class="bh-logo" src="assets/logo-alba-invert.webp" alt="白屿光 Alba 标志">
 
           <!-- 简约中央入口：点击进入全部栏目 -->
           <div class="bh-center">
@@ -1698,11 +1700,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   /* ---------- 关于店长 ---------- */
   function renderAbout(){
     document.getElementById('aboutCards').innerHTML=
-      '<div class="card" style="text-align:center;background:radial-gradient(ellipse at 50% 32%,rgba(201,168,106,.10),transparent 70%)"><img src="assets/manager-silver-alpha.png" alt="白昼形态店长透明底立绘" style="max-height:400px;object-fit:contain;filter:drop-shadow(0 0 20px rgba(206,176,118,.35)) drop-shadow(0 16px 30px rgba(0,0,0,.6))">'
+      '<div class="card" style="text-align:center;background:radial-gradient(ellipse at 50% 32%,rgba(201,168,106,.10),transparent 70%)"><img src="assets/manager-silver-alpha.webp" alt="白昼形态店长透明底立绘" style="max-height:400px;object-fit:contain;filter:drop-shadow(0 0 20px rgba(206,176,118,.35)) drop-shadow(0 16px 30px rgba(0,0,0,.6))">'
       +'<h3 class="card-title" style="justify-content:center;margin-top:8px">店长 · 白昼形态</h3>'
       +'<div class="chip">班次 白天 · 招牌 热拿铁</div>'
       +'<p class="muted" style="text-align:left;margin:12px 0 0">银发与残留着酒红内衬的白斗篷，总在吧台后把拉花做成一颗爱心（偶尔失手变成云朵）。负责早安问候、杂谈回与给新客人指路。</p></div>'
-      +'<div class="card" style="text-align:center;background:radial-gradient(ellipse at 50% 32%,rgba(201,168,106,.10),transparent 70%)"><img src="assets/manager-raven-alpha.png" alt="夜晚形态店长透明底立绘" style="max-height:400px;object-fit:contain;filter:drop-shadow(0 0 20px rgba(206,176,118,.35)) drop-shadow(0 16px 30px rgba(0,0,0,.6))">'
+      +'<div class="card" style="text-align:center;background:radial-gradient(ellipse at 50% 32%,rgba(201,168,106,.10),transparent 70%)"><img src="assets/manager-raven-alpha.webp" alt="夜晚形态店长透明底立绘" style="max-height:400px;object-fit:contain;filter:drop-shadow(0 0 20px rgba(206,176,118,.35)) drop-shadow(0 16px 30px rgba(0,0,0,.6))">'
       +'<h3 class="card-title" style="justify-content:center;margin-top:8px">店长 · 夜晚形态</h3>'
       +'<div class="chip rose">班次 夜晚 · 招牌 夜间特调</div>'
       +'<p class="muted" style="text-align:left;margin:12px 0 0">墨色长发与鎏金纹饰的黑斗篷，歌回主力；讲恐怖故事时语气平静得像在念菜单，却总记得每一位常客的名字。</p></div>';
@@ -2730,7 +2732,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     var btn=document.getElementById('themeBtn');
     if(btn)btn.textContent=light?'◐ 黑金':'◐ 白色';
     var logo=document.querySelector('.bh-logo');
-    if(logo)logo.src=light?'assets/logo-alba-transparent.png':'assets/logo-alba-invert.png';
+    if(logo)logo.src=light?'assets/logo-alba-transparent.webp':'assets/logo-alba-invert.webp';
   }
   document.getElementById('themeBtn').addEventListener('click',function(){
     applyTheme(!document.body.classList.contains('theme-light'));
