@@ -526,6 +526,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 body.theme-light .hall-tools{border-top-color:#e6e0d6}
 body.theme-light .ht-btn{border-color:#e6e0d6;background:#fff;color:#6f6860}
 body.theme-light .ht-btn:hover{border-color:#a89066;color:#2e2b27;background:#faf6ee}
+/* 电脑端门厅底部只留「主播主页 / 直播间」，其余功能顶栏已有 */
+@media (min-width:681px){.hall-tools [data-ht]{display:none}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* 反色 logo：左上角，不遮挡背景插画与内容 */
@@ -760,7 +762,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   .monogram{width:32px;height:32px;font-size:13px}
   .brand-txt .fr{font-size:16px}
   .brand-txt .cn{display:none}
-  .topbar #topHallBtn,.topbar #livePill,.topbar a.btn,.topbar #managerBtn,.topbar #identityBtn,.topbar #ownerChip{display:none!important}
+  .topbar #topHallBtn,.topbar #livePill,.topbar a.btn,.topbar #managerBtn,.topbar #identityBtn,.topbar #ownerChip,.topbar #backPrevBtn{display:none!important}
   .topbar .btn-sm{padding:7px 11px;font-size:12px;min-height:36px}
 
   /* 底部固定 Tab 栏 */
@@ -877,6 +879,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       </div>
     </button>
     <div class="top-spacer"></div>
+    <button class="btn btn-sm btn-ghost" id="backPrevBtn" type="button" title="返回上一页" style="display:none">‹ 返回上一页</button>
     <button class="btn btn-sm btn-ghost" id="musicBtn" type="button" title="开启 / 关闭背景音乐">♪ 音乐</button>
     <button class="btn btn-sm btn-ghost" id="themeBtn" type="button" title="切换黑金 / 白色主题">◐ 白色</button>
     <button class="btn btn-sm btn-ghost" id="topHallBtn" type="button">全部栏目</button>
@@ -942,14 +945,6 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
               <div class="bq-line"></div>
             </div>
             <button class="bh-enter" id="hallBtn" type="button">✦ 进入咖啡馆 <span class="ar">›</span></button>
-          </div>
-
-          <!-- 圆形快捷入口 -->
-          <div class="bh-orbs">
-            <button class="h3-orb" data-go="recordings" type="button" title="直播历"><span class="os">▦</span><span class="ot">直播历</span></button>
-            <button class="h3-orb" data-go="captain" type="button" title="会员房"><span class="os">♛</span><span class="ot">会员房</span></button>
-            <button class="h3-orb" data-go="forum" type="button" title="茶水间"><span class="os">☕</span><span class="ot">茶水间</span></button>
-            <button class="h3-orb" data-go="feathers" type="button" title="羽毛"><span class="os">❧</span><span class="ot">羽毛</span></button>
           </div>
 
           <!-- 保留给 JS 的隐藏元素 -->
@@ -1683,10 +1678,16 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   }
 
   /* ---------- 视图切换 ---------- */
-  var curView='home';
-  function go(view){
+  var curView='home',viewHistory=[];
+  function updateBackBtn(){
+    var b=document.getElementById('backPrevBtn');
+    if(b)b.style.display=viewHistory.length?'inline-flex':'none';
+  }
+  function go(view,noPush){
     if(view==='settings'&&!S.managerMode){toast('请先从「店长入口」进入店长模式');return;}
+    if(!noPush&&view!==curView){viewHistory.push(curView);if(viewHistory.length>40)viewHistory.shift();}
     curView=view;
+    updateBackBtn();
     var hm=document.getElementById('hallMask');
     if(hm)hm.classList.remove('show');
     document.querySelector('.stage-inner').classList.toggle('home-mode',view==='home');
@@ -1717,6 +1718,11 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     document.getElementById('hsFeather').textContent=U().feathers||0;
     document.getElementById('hsMember').textContent=myMemberNo()||'未注册';
   }
+  document.getElementById('backPrevBtn').addEventListener('click',function(){
+    var prev=viewHistory.pop();
+    if(prev)go(prev,true);
+    updateBackBtn();
+  });
   document.querySelectorAll('.nav-item[data-view]').forEach(function(n){
     n.addEventListener('click',function(){go(n.dataset.view);});
   });
