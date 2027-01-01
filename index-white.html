@@ -3276,6 +3276,18 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     return _toast.apply(null,arguments);
   };
 
+  // 支持从「卡片沙龙」设计稿通过 #栏目名 直达对应房间
+  (function(){
+    function applyHash(){
+      var v=(location.hash||'').replace(/^#/,'');
+      if(!v||v==='settings')return;
+      var ok=['home','program','journal','about','recordings','captain','forum','videos','whispers','feathers','mailbox'];
+      if(ok.indexOf(v)>=0)setTimeout(function(){go(v);},300);
+    }
+    applyHash();
+    addEventListener('hashchange',applyHash);
+  })();
+
   bootCloud();
 })();
 </script>
