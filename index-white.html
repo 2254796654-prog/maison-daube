@@ -3049,38 +3049,58 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       o.start(start);o.stop(start+dur+0.05);
     });
   }
-  // 优雅小提琴夜曲：8 小节，Cmaj7→Am7→Fmaj7→G6 循环，抒情连奏旋律
-  var BEAT_MS=620,BEAT_S=BEAT_MS/1000;
-  // 按拍索引（32 拍 = 8 小节），每拍可为 null 或 {音高, 时值拍数}
+  // 《她坠入爱河》同风格纯音乐：F 大调温柔抒情夜曲，16 小节浪漫七和弦进行
+  // 小提琴连奏主旋律 + 轻柔钢琴琶音铺底，情绪由低回→上扬心动→温柔回落
+  var BEAT_MS=680,BEAT_S=BEAT_MS/1000;
+  // 按拍索引（64 拍 = 16 小节），每拍可为 null 或 {音高 MIDI, 时值拍数}
   var MELODY=[
-    {n:76,d:2},null,{n:79,d:1},{n:76,d:1}, // 小节1 Cmaj7
-    {n:72,d:2},null,{n:74,d:1},{n:76,d:1}, // 小节2 Am7
-    {n:81,d:2},null,{n:79,d:1},{n:77,d:1}, // 小节3 Fmaj7
-    {n:74,d:2},null,{n:76,d:1},{n:74,d:1}, // 小节4 G6
-    {n:72,d:2},null,{n:71,d:1},{n:72,d:1}, // 小节5 Am7
-    {n:77,d:2},null,{n:76,d:1},{n:72,d:1}, // 小节6 Fmaj7
-    {n:79,d:2},null,{n:76,d:1},{n:79,d:1}, // 小节7 Cmaj7
-    {n:74,d:2},null,{n:76,d:1},{n:72,d:1}  // 小节8 G6
+    {n:69,d:1},null,{n:72,d:1},{n:76,d:2}, // 小节1 Fmaj7  温柔起句
+    {n:74,d:2},null,{n:72,d:1},{n:69,d:1}, // 小节2 Dm7
+    {n:70,d:2},null,{n:72,d:1},{n:74,d:1}, // 小节3 Bbmaj7
+    {n:72,d:3},null,null,null,             // 小节4 C7      轻停
+    {n:77,d:2},null,{n:76,d:1},{n:72,d:1}, // 小节5 Fmaj7  上扬·心动
+    {n:76,d:2},null,{n:74,d:1},{n:72,d:1}, // 小节6 Am7
+    {n:74,d:2},null,{n:72,d:1},{n:69,d:1}, // 小节7 Dm7
+    {n:70,d:2},null,{n:69,d:2},null,       // 小节8 Gm7
+    {n:74,d:2},null,{n:77,d:1},{n:76,d:1}, // 小节9 Bbmaj7
+    {n:74,d:2},null,{n:72,d:2},null,       // 小节10 C7
+    {n:76,d:2},null,{n:77,d:1},{n:79,d:1}, // 小节11 Fmaj7  高潮·坠入爱河
+    {n:77,d:3},null,null,null,             // 小节12 Dm7    余韵
+    {n:74,d:2},null,{n:72,d:1},{n:70,d:1}, // 小节13 Gm7
+    {n:72,d:2},null,{n:74,d:1},{n:72,d:1}, // 小节14 C7
+    {n:69,d:2},null,{n:72,d:2},null,       // 小节15 Fmaj7  回落
+    {n:65,d:4},null,null,null              // 小节16 Fmaj7  温柔收尾
   ];
   var CHORDS=[
-    [midiHz(48),midiHz(60),midiHz(64),midiHz(71)], // Cmaj7
+    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)], // Fmaj7
+    [midiHz(38),midiHz(57),midiHz(60),midiHz(65)], // Dm7
+    [midiHz(46),midiHz(58),midiHz(62),midiHz(65)], // Bbmaj7
+    [midiHz(36),midiHz(60),midiHz(64),midiHz(67)], // C7
+    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)], // Fmaj7
     [midiHz(45),midiHz(57),midiHz(60),midiHz(64)], // Am7
-    [midiHz(41),midiHz(53),midiHz(57),midiHz(60)], // Fmaj7
-    [midiHz(43),midiHz(55),midiHz(59),midiHz(62)], // G6
-    [midiHz(45),midiHz(57),midiHz(60),midiHz(64)], // Am7
-    [midiHz(41),midiHz(53),midiHz(57),midiHz(60)], // Fmaj7
-    [midiHz(48),midiHz(60),midiHz(64),midiHz(67)], // Cmaj7
-    [midiHz(43),midiHz(55),midiHz(59),midiHz(62)]  // G6
+    [midiHz(38),midiHz(57),midiHz(60),midiHz(65)], // Dm7
+    [midiHz(43),midiHz(58),midiHz(62),midiHz(65)], // Gm7
+    [midiHz(46),midiHz(58),midiHz(62),midiHz(65)], // Bbmaj7
+    [midiHz(36),midiHz(58),midiHz(62),midiHz(64)], // C7
+    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)], // Fmaj7
+    [midiHz(38),midiHz(57),midiHz(60),midiHz(65)], // Dm7
+    [midiHz(43),midiHz(58),midiHz(62),midiHz(65)], // Gm7
+    [midiHz(36),midiHz(58),midiHz(62),midiHz(64)], // C7
+    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)], // Fmaj7
+    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)]  // Fmaj7
   ];
   function scheduleBgm(){
     if(!AC||!musicOn)return;
     if(AC.state==='suspended')AC.resume();
-    var beat=bgmStep%32,t=AC.currentTime+0.03;
-    if(beat%4===0)padChord(CHORDS[Math.floor(beat/4)],t,BEAT_S*4.1,0.016);
+    var beat=bgmStep%64,t=AC.currentTime+0.03;
+    var bar=Math.floor(beat/4),bIn=beat%4,ch=CHORDS[bar];
+    if(bIn===0)padChord(ch,t,BEAT_S*4.1,0.015);
+    // 轻柔钢琴琶音：每拍点一个和弦内音，像流水般托住主旋律
+    note([ch[1],ch[2],ch[3],ch[2]][bIn],t,BEAT_S*1.5,0.020);
     var m=MELODY[beat];
-    if(m&&m.n)violin(midiHz(m.n),t,BEAT_S*m.d*0.96,0.085);
+    if(m&&m.n)violin(midiHz(m.n),t,BEAT_S*m.d*0.97,0.082);
     bgmStep++;
-    if(bgmStep>=32)bgmStep=0;
+    if(bgmStep>=64)bgmStep=0;
   }
   function startBgm(){
     if(!ensureAudio())return;
