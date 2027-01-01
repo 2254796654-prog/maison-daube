@@ -380,6 +380,47 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   animation:bhGlow 12s ease-in-out infinite alternate;
 }
 @keyframes bhGlow{0%{opacity:.88}100%{opacity:1}}
+/* 氛围层：暖光呼吸 + 景深光斑 + 电影感暗角 */
+.bh-ambient{
+  position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(ellipse 48% 40% at 50% 80%,rgba(219,166,92,.22),transparent 72%),
+    radial-gradient(ellipse 30% 26% at 20% 62%,rgba(201,141,132,.11),transparent 70%),
+    radial-gradient(ellipse 34% 28% at 82% 34%,rgba(217,185,129,.09),transparent 72%);
+  animation:bhBreath 9s ease-in-out infinite alternate;
+}
+@keyframes bhBreath{0%{opacity:.6}100%{opacity:1}}
+.h3-bokeh{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.h3-bokeh i{
+  position:absolute;display:block;border-radius:50%;
+  background:radial-gradient(circle at 38% 38%,rgba(255,242,210,.8),rgba(217,185,129,.24) 55%,transparent 72%);
+  box-shadow:0 0 26px rgba(224,190,124,.2);
+  opacity:0;animation:bhBokeh linear infinite;
+}
+@keyframes bhBokeh{
+  0%{transform:translate3d(0,20px,0) scale(.85);opacity:0}
+  25%{opacity:.62}
+  75%{opacity:.48}
+  100%{transform:translate3d(16px,-52px,0) scale(1.14);opacity:0}
+}
+.bh-vignette{
+  position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse 78% 74% at 50% 45%,transparent 50%,rgba(4,3,3,.58) 100%);
+}
+/* 中央氛围题词 */
+.bh-quote{text-align:center;color:#f0e4cd;margin-bottom:6px;animation:bhQuoteIn 1.7s ease both}
+.bh-quote .bq-line{width:66px;height:1px;margin:0 auto 12px;background:linear-gradient(90deg,transparent,rgba(217,185,129,.72),transparent)}
+.bh-quote .bq-line:last-child{margin:12px auto 0}
+.bh-quote .bq-fr{font-family:var(--serif);font-style:italic;font-size:clamp(12px,1.3vw,15px);letter-spacing:.14em;color:rgba(233,205,151,.85)}
+.bh-quote .bq-cn{font-family:var(--serif);font-size:clamp(15px,1.7vw,19px);letter-spacing:.22em;color:#f3e6cc;margin-top:6px;text-shadow:0 2px 14px rgba(0,0,0,.75)}
+@keyframes bhQuoteIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* 入口按钮呼吸金光 */
+.bh-enter{position:relative}
+.bh-enter::before{
+  content:"";position:absolute;inset:-6px;border-radius:999px;pointer-events:none;
+  border:1px solid rgba(217,185,129,.5);animation:bhEnterPulse 3.6s ease-out infinite;
+}
+@keyframes bhEnterPulse{0%{transform:scale(.97);opacity:.75}70%{transform:scale(1.13);opacity:0}100%{transform:scale(1.13);opacity:0}}
 .h3-sparkle{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .h3-sparkle i{position:absolute;display:block;width:3px;height:3px;border-radius:50%;background:radial-gradient(circle,#fff6df,#c9a86a);box-shadow:0 0 9px rgba(224,190,124,.9);opacity:0;animation:h3float linear infinite}
 .h3-sparkle b{position:absolute;display:block;width:10px;height:14px;background:linear-gradient(135deg,#e8cf9d,#a97f47);border-radius:80% 0 80% 0;opacity:0;filter:drop-shadow(0 0 6px rgba(224,190,124,.55));animation:petalFall linear infinite}
@@ -551,6 +592,22 @@ body.theme-light .bh-bg::after{
   background:radial-gradient(ellipse at 60% 44%,rgba(255,253,248,.06) 60%,rgba(240,235,226,.35) 100%);
 }
 body.theme-light .bh-sheen{mix-blend-mode:multiply;opacity:.5}
+body.theme-light .bh-ambient{
+  background:
+    radial-gradient(ellipse 48% 40% at 50% 80%,rgba(214,178,116,.2),transparent 72%),
+    radial-gradient(ellipse 30% 26% at 20% 62%,rgba(201,141,132,.08),transparent 70%),
+    radial-gradient(ellipse 34% 28% at 82% 34%,rgba(217,185,129,.07),transparent 72%);
+}
+body.theme-light .h3-bokeh i{
+  background:radial-gradient(circle at 38% 38%,rgba(255,252,240,.95),rgba(214,182,124,.24) 55%,transparent 72%);
+  box-shadow:0 0 22px rgba(168,144,102,.16);
+}
+body.theme-light .bh-vignette{background:radial-gradient(ellipse 78% 74% at 50% 45%,transparent 58%,rgba(120,104,82,.16) 100%)}
+body.theme-light .bh-quote{color:#3a332a}
+body.theme-light .bh-quote .bq-line{background:linear-gradient(90deg,transparent,rgba(168,144,102,.65),transparent)}
+body.theme-light .bh-quote .bq-fr{color:rgba(138,116,80,.9)}
+body.theme-light .bh-quote .bq-cn{color:#3a332a;text-shadow:0 1px 10px rgba(255,253,249,.9)}
+body.theme-light .bh-enter::before{border-color:rgba(168,144,102,.55)}
 body.theme-light .bh-logo{filter:drop-shadow(0 2px 10px rgba(80,66,48,.12))}
 body.theme-light .bh-enter{background:rgba(255,253,249,.86);color:#2e2b27;border-color:#a89066;box-shadow:0 8px 30px rgba(80,66,48,.12)}
 body.theme-light .bh-enter:hover{background:linear-gradient(135deg,#e6d3ae,#b8945e);color:#1c1712}
@@ -678,11 +735,18 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   .h3-orb{width:56px;height:56px}
   .h3-orb .os{font-size:16px}
   .h3-orb .ot{font-size:9px}
+  .bh-quote{margin-bottom:2px}
+  .bh-quote .bq-line{width:48px;margin-bottom:8px}
+  .bh-quote .bq-line:last-child{margin:8px auto 0}
+  .bh-quote .bq-fr{font-size:11px;letter-spacing:.08em}
+  .bh-quote .bq-cn{font-size:14px;letter-spacing:.14em}
 }
 @media (max-width:380px){
   .brand-txt .fr{font-size:14px}
   .hall-grid{grid-template-columns:repeat(2,1fr);gap:8px}
   .h3-orb{width:52px;height:52px}
+  .bh-quote .bq-fr{display:none}
+  .bh-quote .bq-line:first-child{margin-bottom:6px}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -752,11 +816,20 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
           <div class="bh-bg" id="bhBg" aria-hidden="true"><div class="bh-bg-img"></div></div>
           <div class="bh-topfade" aria-hidden="true"></div>
           <div class="bh-sheen" aria-hidden="true"></div>
+          <div class="bh-ambient" aria-hidden="true"></div>
+          <div class="h3-bokeh" id="h3Bokeh" aria-hidden="true"></div>
+          <div class="bh-vignette" aria-hidden="true"></div>
           <div class="h3-sparkle" id="h3Sparkle" aria-hidden="true"></div>
           <img class="bh-logo" src="assets/logo-alba-invert.webp" alt="白屿光 Alba 标志">
 
           <!-- 简约中央入口：点击进入全部栏目 -->
           <div class="bh-center">
+            <div class="bh-quote">
+              <div class="bq-line"></div>
+              <div class="bq-fr">Une lumière, une tasse, une nuit qui ne finit pas</div>
+              <div class="bq-cn">一盏暖灯，一杯咖啡，一段不愿结束的夜</div>
+              <div class="bq-line"></div>
+            </div>
             <button class="bh-enter" id="hallBtn" type="button">✦ 进入咖啡馆 <span class="ar">›</span></button>
           </div>
 
@@ -2658,7 +2731,21 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     }
     box.innerHTML=h;
   }
+  function buildBokeh(){
+    var box=document.getElementById('h3Bokeh');if(!box)return;
+    var h='';
+    for(var i=0;i<14;i++){
+      var left=(Math.random()*100).toFixed(1)+'%';
+      var top=(18+Math.random()*78).toFixed(1)+'%';
+      var size=(18+Math.random()*54).toFixed(0)+'px';
+      var dur=(11+Math.random()*13).toFixed(1)+'s';
+      var delay=(-Math.random()*20).toFixed(1)+'s';
+      h+='<i style="left:'+left+';top:'+top+';width:'+size+';height:'+size+';animation-duration:'+dur+';animation-delay:'+delay+'"></i>';
+    }
+    box.innerHTML=h;
+  }
   buildSparkles();
+  buildBokeh();
   buildHall();
 
   /* ---------- 主页插画鼠标视差（弱化、尊重减少动态） ---------- */
