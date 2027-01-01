@@ -309,7 +309,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .item-title{font-family:var(--serif);font-size:17px;font-weight:700;margin:6px 0 4px;word-break:break-word}
 .item-body{color:var(--ink2);font-size:13.8px;margin:0;white-space:pre-wrap;word-break:break-word}
 .item-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.avatar-sm{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;border:1px solid var(--line)}
+.avatar-sm{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;border:1px solid var(--line);overflow:hidden;flex:0 0 auto}
+.avatar-sm img,.card-avatar img,.av-opt img{width:100%;height:100%;object-fit:cover;display:block}
+.card-avatar{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:38px;border:1px solid var(--gold-l);overflow:hidden;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.16);transition:transform .2s,border-color .2s;flex:0 0 auto}
+.card-avatar:hover{transform:scale(1.04);border-color:var(--gold)}
+.av-picker{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.av-opt{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:22px;cursor:pointer;overflow:hidden;transition:transform .15s,border-color .15s}
+.av-opt:hover{transform:scale(1.08);border-color:var(--gold)}
+.av-opt.on{border:2px solid var(--rose);box-shadow:0 0 0 2px var(--rose-p)}
+.av-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.nick-hint{font-size:12px;color:var(--rose);margin-top:6px;min-height:16px}
 .video-thumb{
   width:100%;aspect-ratio:16/9;max-height:200px;border-radius:9px;border:1px solid var(--line);
   background:linear-gradient(135deg,var(--gold-p),var(--rose-p));display:grid;place-items:center;
@@ -1459,7 +1468,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       program:s.program, journal:s.journal, videos:s.videos, whispers:s.whispers,
       mailbox:s.mailbox, orders:s.orders, recordings:s.recordings, captain:s.captain,
       threads:s.threads, roster:s.roster, stats:s.stats, manager:s.manager,
-      my_no:s.my_no, my_nick:s.my_nick, feathers:s.feathers, ledger:s.ledger,
+      my_no:s.my_no, my_nick:s.my_nick, my_avatar:s.my_avatar, my_nick_changed_at:s.my_nick_changed_at, feathers:s.feathers, ledger:s.ledger,
       dailyEarn:s.dailyEarn, settings:s.settings,
       giftAddresses:s.giftAddresses, observatory:s.observatory
     });
@@ -1501,10 +1510,10 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     S.roster=snap.roster||[];
     // 会员名册对齐前端 accounts 结构
     S.accounts=(snap.roster||[]).map(function(r){
-      return {no:parseInt(String(r.no).replace(/\D/g,''),10),nick:r.nick,phone:r.phone,feathers:r.feathers,
+      return {no:parseInt(String(r.no).replace(/\D/g,''),10),nick:r.nick,avatar:r.avatar||'',phone:r.phone,feathers:r.feathers,
         regTime:Date.parse((r.joined||'').replace(' ','T')+'Z')||Date.now()};
     });
-    SESS={token:SESS?SESS.token:null,my_uid:snap.my_uid,my_no:snap.my_no,my_nick:snap.my_nick,my_phone:snap.my_phone,manager:!!snap.manager};
+    SESS={token:SESS?SESS.token:null,my_uid:snap.my_uid,my_no:snap.my_no,my_nick:snap.my_nick,my_avatar:snap.my_avatar||'',my_nick_changed_at:snap.my_nick_changed_at||null,my_phone:snap.my_phone,manager:!!snap.manager};
     saveSess();
     S.profile.nick=snap.my_nick||S.guest.nick||'';
     S.guest.feathers=snap.feathers||0;
@@ -1622,6 +1631,31 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2800);
   }
   function avatarBg(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 'hsl('+(h%360)+',38%,87%)';}
+  // 头像：图片 dataURL/链接用 <img>，否则当 emoji 符号显示，缺省 ☕
+  function avatarInner(av){return (av&&/^(data:image\/|https?:\/\/|assets\/)/.test(av))?'<img src="'+esc(av)+'" alt="">':esc(av||'☕');}
+  function avatarHTML(av,nick,cls){return '<span class="'+(cls||'avatar-sm')+'" style="background:'+avatarBg(nick||av||'aube')+'">'+avatarInner(av)+'</span>';}
+  var AV_OPTIONS=['☕','🌙','❁','🕯️','🥐','🍰','🍷','🌹','🦋','✨','📖','🎼','🫖','🎀','🐈','🌿'];
+  // 上传图片压缩为 WebP dataURL（最长边 160px，控制体积以便云端同步）
+  function compressAvatar(file,cb){
+    if(!file||!/^image\//.test(file.type)){toast('请选择图片文件');return;}
+    if(file.size>8*1024*1024){toast('图片不能超过 8MB');return;}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var side=160,s=Math.min(side/img.width,side/img.height,1);
+        var w=Math.max(1,Math.round(img.width*s)),h=Math.max(1,Math.round(img.height*s));
+        var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        var out=cv.toDataURL('image/webp',0.78);
+        if(out.indexOf('data:image/webp')!==0)out=cv.toDataURL('image/jpeg',0.8);
+        cb(out);
+      };
+      img.onerror=function(){toast('图片读取失败');};
+      img.src=rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
 
   /* ---------- 默认数据 ---------- */
   function defaults(){
@@ -1705,7 +1739,8 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       if(!SESS||!SESS.my_no||SESS.manager)return null;
       return {
         uid:SESS.my_uid, no:parseInt(String(SESS.my_no).replace(/\D/g,''),10)||0,
-        nick:SESS.my_nick||'常客', phone:SESS.my_phone||'', regTime:Date.now(),
+        nick:SESS.my_nick||'常客', avatar:SESS.my_avatar||'', nickChangedAt:SESS.my_nick_changed_at||null,
+        phone:SESS.my_phone||'', regTime:Date.now(),
         feathers:S.guest.feathers||0, lastCheckin:S.guest.lastCheckin||'',
         dailyEarn:S.guest.dailyEarn||0, dailyDate:S.guest.dailyDate||todayStr(),
         likedPosts:S.guest.likedPosts||{}, ledger:S.guest.ledger||[]
@@ -1730,6 +1765,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
   }
   function myUid(){return BE?((SESS&&SESS.my_uid)||'guest'):(S.currentAccount||S.guest.uid);}
   function myNick(){return BE?((SESS&&SESS.my_nick)||'匿名常客'):((currentAccount()?currentAccount().nick:S.guest.nick)||'匿名常客');}
+  function myAvatar(){return BE?((SESS&&SESS.my_avatar)||''):((currentAccount()?currentAccount().avatar:S.guest.avatar)||'');}
   function myMemberNo(){if(BE)return (SESS&&SESS.my_no)||null;var a=currentAccount();return a?('No.'+String(a.no).padStart(4,'0')):null;}
   function maskPhone(p){return p?p.slice(0,3)+'****'+p.slice(7):'';}
 
@@ -2072,7 +2108,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     list.innerHTML=items.length?items.map(function(t){
       var c=CATS[t.cat]||CATS.chat;
       return '<article class="item-card" data-tid="'+t.id+'">'
-        +'<div class="item-top"><span class="avatar-sm" style="background:'+avatarBg(t.nick)+'">☕</span>'
+        +'<div class="item-top">'+avatarHTML(t.avatar,t.nick)
         +'<strong style="color:var(--ink)">'+esc(t.nick)+'</strong>'
         +(t.badge?'<span class="chip rose">店长</span>':'')
         +'<span class="chip" style="background:'+c.c+';color:#fff;border-color:'+c.c+'">'+c.n+'</span>'
@@ -2093,7 +2129,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     var c=CATS[t.cat]||CATS.chat;
     var h='<button class="btn btn-sm btn-ghost" id="fBack" type="button">← 返回论坛</button>'
       +'<div class="item-card" style="margin-top:12px">'
-      +'<div class="item-top"><span class="avatar-sm" style="background:'+avatarBg(t.nick)+'">☕</span><strong style="color:var(--ink)">'+esc(t.nick)+'</strong>'
+      +'<div class="item-top">'+avatarHTML(t.avatar,t.nick)+'<strong style="color:var(--ink)">'+esc(t.nick)+'</strong>'
       +(t.badge?'<span class="chip rose">店长</span>':'')+'<span class="chip" style="background:'+c.c+';color:#fff;border-color:'+c.c+'">'+c.n+'</span><span class="time">'+timeAgo(t.t)+'</span>'
       +(canDel(t.uid)?'<button class="del-btn" style="margin-left:auto" data-fdel="'+t.id+'">删帖</button>':'')
       +'</div>'
@@ -2104,7 +2140,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     if(t.replies.length){
       t.replies.forEach(function(r,ri){
         var mayDel=canDel(r.uid); // 仅该评论的发帖本人或店长
-        h+='<div class="item-card"><div class="item-top"><strong style="color:var(--ink)">'+esc(r.nick)+'</strong>'
+        h+='<div class="item-card"><div class="item-top">'+avatarHTML(r.avatar,r.nick)+'<strong style="color:var(--ink)">'+esc(r.nick)+'</strong>'
           +(r.badge?'<span class="chip rose">店长</span>':'')+'<span class="time">'+timeAgo(r.t)+'</span>'
           +(mayDel?'<button class="del-btn" style="margin-left:auto" data-rdel="'+ri+'" title="删除这条评论">删除评论</button>':'')
           +'</div><p class="item-body" style="margin-top:6px">'+esc(r.body)+'</p>'+mediaHTML(r)+'</div>';
@@ -2132,7 +2168,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
         });
         return;
       }
-      t.replies.push({nick:S.managerMode?'店长':myNick(),uid:S.managerMode?'owner':myUid(),no:S.managerMode?'':myMemberNo(),
+      t.replies.push({nick:S.managerMode?'店长':myNick(),avatar:S.managerMode?'':myAvatar(),uid:S.managerMode?'owner':myUid(),no:S.managerMode?'':myMemberNo(),
         badge:S.managerMode,body:body,imgs:pendingReply.imgs.slice(),videos:pendingReply.videos.slice(),t:Date.now()});
       pendingReply={imgs:[],videos:[]};
       save();addFeather(1,'论坛回帖');renderForumDetail(id);renderForum();toast('回帖成功，+1 🪶');
@@ -2162,7 +2198,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       });
       return;
     }
-    S.threads.unshift({id:'t'+Date.now(),cat:document.getElementById('f-cat').value,nick:nick,uid:myUid(),no:myMemberNo(),
+    S.threads.unshift({id:'t'+Date.now(),cat:document.getElementById('f-cat').value,nick:nick,avatar:myAvatar(),uid:myUid(),no:myMemberNo(),
       title:document.getElementById('f-title').value.trim(),body:body,imgs:pendingThread.imgs.slice(),videos:pendingThread.videos.slice(),
       t:Date.now(),likes:0,liked:false,replies:[]});
     pendingThread={imgs:[],videos:[]};
@@ -2267,7 +2303,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
         .then(function(){e.target.reset();}).catch(function(){});
       return;
     }
-    S.videos.unshift({id:'v'+Date.now(),uid:myUid(),no:myMemberNo(),nick:nick,
+    S.videos.unshift({id:'v'+Date.now(),uid:myUid(),no:myMemberNo(),nick:nick,avatar:myAvatar(),
       title:document.getElementById('v-title').value.trim(),url:url,
       note:document.getElementById('v-note').value.trim(),t:Date.now()});
     save();e.target.reset();addFeather(1,'投递鉴赏视频');renderVideos();toast('已投递给店长鉴赏，+1 🪶');
@@ -2312,13 +2348,13 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       beCall('m_send_whisper',{p_body:body},'信笺已悄悄递给店长，+1 🪶').then(function(){e.target.reset();}).catch(function(){});
       return;
     }
-    S.whispers.unshift({id:'w'+Date.now(),uid:myUid(),no:myMemberNo(),nick:nick,body:body,t:Date.now(),reply:null});
+    S.whispers.unshift({id:'w'+Date.now(),uid:myUid(),no:myMemberNo(),nick:nick,avatar:myAvatar(),body:body,t:Date.now(),reply:null});
     save();e.target.reset();addFeather(1,'写悄悄话');renderWhispers();toast('信笺已悄悄递给店长，+1 🪶');
   });
   function renderOwnerWhispers(){
     var box=document.getElementById('ownerWhisperList');if(!box)return;
     box.innerHTML=S.whispers.length?S.whispers.slice().sort(function(a,b){return b.t-a.t;}).map(function(w){
-      return '<div class="item-card"><div class="item-top"><strong>'+esc(w.nick)+'</strong><span class="chip '+(w.no?'rose':'')+'">'+esc(w.no||w.uid)+'</span><span class="time">'+timeAgo(w.t)+'</span></div>'
+      return '<div class="item-card"><div class="item-top">'+avatarHTML(w.avatar,w.nick)+'<strong>'+esc(w.nick)+'</strong><span class="chip '+(w.no?'rose':'')+'">'+esc(w.no||w.uid)+'</span><span class="time">'+timeAgo(w.t)+'</span></div>'
         +'<p class="item-body" style="margin:6px 0">'+esc(w.body)+'</p>'
         +(w.reply?'<div class="reply-box"><div class="who">已回复</div>'+esc(w.reply.body)+'</div>':'')
         +'<div class="item-actions"><button class="btn btn-sm btn-solid" data-wreply="'+w.id+'">'+(w.reply?'修改回信':'回复')+'</button></div></div>';
@@ -2368,7 +2404,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     }
     u.feathers-=FEATHER_COST;
     u.ledger.unshift({t:Date.now(),delta:-FEATHER_COST,reason:'点单 '+d.n+'（店长现实请客）'});
-    S.orders.unshift({id:'o'+Date.now(),uid:myUid(),no:myMemberNo(),nick:myNick(),drink:d.e+' '+d.n,
+    S.orders.unshift({id:'o'+Date.now(),uid:myUid(),no:myMemberNo(),nick:myNick(),avatar:myAvatar(),drink:d.e+' '+d.n,
       note:document.getElementById('o-note').value.trim(),t:Date.now(),done:false});
     save();document.getElementById('o-note').value='';refreshFeatherUI();renderOrders();toast('点单成功！店长现实中真的会请你喝这杯 ☕');
   });
@@ -2382,7 +2418,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       }).join(''):'<div class="empty" style="padding:18px"><span class="sym">☕</span>还没有点过饮品</div>');
     var ob=document.getElementById('ownerOrderList');
     if(ob)ob.innerHTML=S.orders.length?S.orders.slice().sort(function(a,b){return b.t-a.t;}).map(function(o,i){
-      return '<div class="item-card"><div class="item-top"><strong>'+esc(o.nick)+'</strong><span class="chip '+(o.no?'rose':'')+'">'+esc(o.no||o.uid)+'</span>'
+      return '<div class="item-card"><div class="item-top">'+avatarHTML(o.avatar,o.nick)+'<strong>'+esc(o.nick)+'</strong><span class="chip '+(o.no?'rose':'')+'">'+esc(o.no||o.uid)+'</span>'
         +'<span class="time">'+timeAgo(o.t)+'</span><span class="chip '+(o.done?'sage':'rose')+'">'+(o.done?'已兑现':'待兑现')+'</span></div>'
         +'<p class="item-body" style="margin:6px 0">点单：'+esc(o.drink)+(o.note?' · 备注：'+esc(o.note):'')+'</p>'
         +'<div class="item-actions"><button class="btn btn-sm '+(o.done?'btn-ghost':'btn-solid')+'" data-odone="'+o.id+'">'+(o.done?'撤销已兑现':'✓ 标记已请客')+'</button></div></div>';
@@ -2439,7 +2475,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
         beCall('m_mailbox_msg',{p_body:body},'留言已投入留言箱 ✉').catch(function(){});
         return;
       }
-      m.messages.push({uid:myUid(),no:myMemberNo(),nick:nick,body:body,t:Date.now()});
+      m.messages.push({uid:myUid(),no:myMemberNo(),nick:nick,avatar:myAvatar(),body:body,t:Date.now()});
       save();renderMailbox();toast('留言已投入留言箱 ✉');
     });
   }
@@ -2574,7 +2610,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       var ex=(S.giftAddresses||[]).find(function(g){return g.id===o.id&&g.uid===uid;});
       if(ex)Object.assign(ex,o,{t:Date.now()});
     }else{
-      S.giftAddresses.unshift(Object.assign({id:'ga'+Date.now(),uid:uid,no:myMemberNo()||'',nick:myNick(),t:Date.now()},o));
+      S.giftAddresses.unshift(Object.assign({id:'ga'+Date.now(),uid:uid,no:myMemberNo()||'',nick:myNick(),avatar:myAvatar(),t:Date.now()},o));
     }
     save();resetGiftForm();renderGifts();toast('收货地址已保存');
   });
@@ -2854,6 +2890,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     document.getElementById('memberCount').textContent=S.accounts.length;
     box.innerHTML=S.accounts.length?S.accounts.slice().sort(function(a,b){return a.no-b.no;}).map(function(a){
       return '<div class="item-card"><div class="item-top">'
+        +avatarHTML(a.avatar,a.nick)
         +'<span class="chip rose">No.'+String(a.no).padStart(4,'0')+'</span>'
         +'<strong style="color:var(--ink)">'+esc(a.nick)+'</strong>'
         +'<span class="chip">'+maskPhone(a.phone)+'</span>'
@@ -2913,24 +2950,62 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     toast('验证码已生成，见下方提示');
     return true;
   }
+  var NICK_COOLDOWN_MS=15*24*3600e3; // 半个月（15 天）改名冷却
+  function nickCooldownLeft(a){return a&&a.nickChangedAt?Math.max(0,NICK_COOLDOWN_MS-(Date.now()-a.nickChangedAt)):0;}
+  function avatarModal(a){
+    var cur=a.avatar||'';
+    openModal('<h3>更换头像</h3><div class="m-sub">选一枚店内印记，或上传自己的图片</div>'
+      +'<div class="av-picker" id="avPicker">'
+      +AV_OPTIONS.map(function(e){return '<button type="button" class="av-opt'+(cur===e?' on':'')+'" data-av="'+esc(e)+'" style="background:'+avatarBg(e)+'">'+esc(e)+'</button>';}).join('')
+      +'</div>'
+      +'<div class="av-tools">'
+      +'<button type="button" class="btn btn-sm btn-solid" id="avUploadBtn">上传图片</button>'
+      +'<input type="file" id="avFile" accept="image/*" style="display:none">'
+      +'<button type="button" class="btn btn-sm btn-ghost" id="avResetBtn">恢复默认</button>'
+      +'<button type="button" class="btn btn-sm btn-ghost" id="avBackBtn">返回会员卡</button>'
+      +'</div>'
+      +'<p class="time" style="margin-top:12px">图片会自动压缩后同步到云端，换设备登录同一手机号也能看到。</p>');
+    function saveAv(av){
+      if(BE){beCall('m_set_avatar',{p_avatar:av},'头像已更新').then(function(){accountModal();}).catch(function(){});return;}
+      a.avatar=av;save();initAll();accountModal();toast('头像已更新');
+    }
+    document.getElementById('avPicker').addEventListener('click',function(e){
+      var b=e.target.closest('[data-av]');if(!b)return;saveAv(b.dataset.av);
+    });
+    document.getElementById('avUploadBtn').addEventListener('click',function(){document.getElementById('avFile').click();});
+    document.getElementById('avFile').addEventListener('change',function(e){
+      var f=e.target.files&&e.target.files[0];if(!f)return;
+      compressAvatar(f,function(data){saveAv(data);});
+    });
+    document.getElementById('avResetBtn').addEventListener('click',function(){saveAv('');});
+    document.getElementById('avBackBtn').addEventListener('click',accountModal);
+  }
   function accountModal(){
     var a=currentAccount();
     if(a){
+      var cdLeft=nickCooldownLeft(a),canEditNick=cdLeft<=0;
+      var cdDays=Math.ceil(cdLeft/86400e3);
       openModal('<h3>我的会员卡</h3><div class="m-sub">Maison d’Aube · 常客登记簿</div>'
         +'<div style="border:1px solid var(--gold-l);border-radius:12px;padding:18px;background:linear-gradient(135deg,var(--paper),var(--gold-p));text-align:center">'
+        +'<div class="card-avatar" id="cardAvatar" title="点击更换头像" style="margin:0 auto 10px;background:'+avatarBg(a.nick)+'">'+avatarInner(a.avatar)+'</div>'
         +'<div style="font-family:var(--serif);font-style:italic;color:var(--gold);font-size:14px;letter-spacing:.12em">MEMBRE · 常客编号</div>'
         +'<div style="font-family:var(--serif);font-size:38px;font-weight:700;color:var(--rose);line-height:1.2">No.'+String(a.no).padStart(4,'0')+'</div>'
         +'<div style="margin-top:8px;font-weight:600">'+esc(a.nick)+'</div>'
         +'<div class="time">'+maskPhone(a.phone)+' · 注册于 '+timeAgo(a.regTime)+'</div>'
-        +'<div style="margin-top:10px"><span class="chip">🪶 '+(a.feathers||0)+' 根羽毛</span></div></div>'
+        +'<div style="margin-top:10px"><span class="chip">🪶 '+(a.feathers||0)+' 根羽毛</span></div>'
+        +'<div style="margin-top:8px"><button class="edit-mini" type="button" id="changeAvatarBtn">更换头像</button></div></div>'
         +'<form id="nickForm" style="margin-top:14px"><div class="field"><label>修改称呼</label>'
-        +'<div style="display:flex;gap:8px"><input name="nick" value="'+esc(a.nick)+'" maxlength="20" required><button class="btn btn-sm btn-solid" type="submit">保存</button></div></div></form>'
+        +'<div style="display:flex;gap:8px"><input name="nick" value="'+esc(a.nick)+'" maxlength="20" required'+(canEditNick?'':' disabled')+'><button class="btn btn-sm btn-solid" type="submit"'+(canEditNick?'':' disabled')+'>保存</button></div>'
+        +'<div class="nick-hint">'+(canEditNick?'称呼半个月（15 天）可修改一次，修改后需间隔 15 天':'距离下次可修改称呼还有 '+cdDays+' 天（半个月一次）')+'</div></div></form>'
         +'<div class="form-actions"><button class="btn btn-sm btn-ghost" type="button" id="logoutBtn">退出登录</button></div>'
         +'<p class="time" style="margin-top:10px">编号按注册顺序发放，退出后仍可用手机号登录找回羽毛、悄悄话与点单记录。</p>');
+      document.getElementById('cardAvatar').addEventListener('click',function(){avatarModal(a);});
+      document.getElementById('changeAvatarBtn').addEventListener('click',function(){avatarModal(a);});
       document.getElementById('nickForm').addEventListener('submit',function(ev){
         ev.preventDefault();var nn=new FormData(ev.target).get('nick').trim();
+        if(nickCooldownLeft(a)>0){toast('称呼半个月只能修改一次');return;}
         if(BE){beCall('m_set_nick',{p_nick:nn},'称呼已更新').then(function(){closeModal();}).catch(function(){});return;}
-        a.nick=nn;save();closeModal();initAll();toast('称呼已更新');
+        a.nick=nn;a.nickChangedAt=Date.now();save();closeModal();initAll();toast('称呼已更新');
       });
       document.getElementById('logoutBtn').addEventListener('click',function(){
         if(BE){SESS=null;saveSess();closeModal();refreshSnap('已退出登录，回到访客身份');return;}
@@ -2973,7 +3048,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
         }
         for(var i=0;i<S.accounts.length;i++)if(S.accounts[i].phone===phone){toast('该手机号已注册，请直接登录');return;}
         var no=S.accounts.length+1;
-        var newAcc={no:no,phone:phone,nick:nick||'常客 No.'+String(no).padStart(4,'0'),uid:uid(),regTime:Date.now(),
+        var newAcc={no:no,phone:phone,nick:nick||'常客 No.'+String(no).padStart(4,'0'),avatar:'',nickChangedAt:null,uid:uid(),regTime:Date.now(),
           feathers:0,lastCheckin:'',dailyEarn:0,dailyDate:todayStr(),likedPosts:{},ledger:[]};
         S.accounts.push(newAcc);
         S.currentAccount=newAcc.uid;S.profile.nick=newAcc.nick;S.profile.uid=newAcc.uid;
