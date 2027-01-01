@@ -469,6 +469,7 @@ body.theme-light .ht-btn:hover{border-color:#a89066;color:#2e2b27;background:#fa
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal-dow{text-align:center;font-size:11.5px;letter-spacing:.1em;color:var(--ink3);padding:4px 0}
+.cal-dow .dow-short{display:none}
 .cal-cell{aspect-ratio:1;border:1px solid var(--line2);border-radius:10px;background:var(--paper2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--ink2);position:relative;transition:.2s}
 .cal-cell.empty{background:transparent;border-color:transparent}
 .cal-cell.has-rec{border-color:var(--gold);background:var(--gold-p);cursor:pointer;box-shadow:var(--shadow-s)}
@@ -625,9 +626,21 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   .item-top{flex-wrap:wrap;gap:6px}
   .quick-grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .menu-drinks{grid-template-columns:repeat(2,1fr)}
-  .cal-grid{gap:4px}
-  .cal-cell{border-radius:8px;font-size:12px}
-  .cal-cell .rec-num{font-size:9px}
+  /* 录播日历：手机端两行头部 + 单字星期 + 舒适格子 */
+  .cal-head{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:12px}
+  .cal-head .card-title{justify-content:center;font-size:16px}
+  .cal-head .card-title .fr{font-size:14px}
+  .cal-head>div{display:flex;gap:7px}
+  .cal-head>div .btn{flex:1;min-height:40px;padding:8px 6px;font-size:12.5px}
+  .cal-dow{padding:2px 0;font-size:11px}
+  .cal-dow .dow-full{display:none}
+  .cal-dow .dow-short{display:inline}
+  .cal-grid{gap:5px}
+  .cal-cell{aspect-ratio:auto;height:44px;border-radius:9px;font-size:13px}
+  .cal-cell .rec-dot{bottom:4px;width:5px;height:5px}
+  .cal-cell .rec-num{font-size:8.5px;margin-top:1px;line-height:1}
+  .cal-cell.has-rec{box-shadow:none}
+  .cal-cell.today{outline-width:1.5px}
   .progress-wrap{min-width:0}
   .up-btn{min-height:40px;padding:8px 14px}
   .logo-mark{width:16px;height:32px}
@@ -2068,7 +2081,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
     var today=todayStr();
     var h='';
-    DOW.forEach(function(d){h+='<div class="cal-dow">周'+d+'</div>';});
+    DOW.forEach(function(d){h+='<div class="cal-dow"><span class="dow-full">周'+d+'</span><span class="dow-short">'+d+'</span></div>';});
     for(var i=0;i<first;i++)h+='<div class="cal-cell empty"></div>';
     for(var d=1;d<=days;d++){
       var key=y+'-'+pad2(m+1)+'-'+pad2(d);
