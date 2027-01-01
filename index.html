@@ -944,6 +944,23 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
           <p class="time" style="margin:0 0 12px">按注册顺序编号（No.0001 起），手机号已脱敏显示。</p>
           <div id="memberRoster" class="item-list"></div>
         </div>
+        <div class="card" id="syncCard">
+          <h3 class="card-title"><span class="fr">Synchronisation</span> 线上同步 <span class="chip" id="syncStateChip">本地模式</span></h3>
+          <p class="time">填入云端同步端点后，全站数据（会员编号、论坛图文视频、羽毛积分、悄悄话、点单）跨设备实时共享。留空或连不上时自动降级为本地模式，页面照常可用。</p>
+          <div class="form-row" style="margin-top:10px">
+            <div class="field"><label>同步服务地址（URL）</label><input id="syncUrl" placeholder="https://…/sync 或 https://xxx.supabase.co"></div>
+            <div class="field"><label>访问密钥（可选）</label><input id="syncKey" placeholder="app_key / anon key"></div>
+          </div>
+          <div class="field" style="margin-top:10px"><label>协议类型</label>
+            <select id="syncMode"><option value="gateway">通用 JSON 网关（YesApi / Worker / 自建后端）</option><option value="supabase">Supabase / PostgREST 兼容</option></select>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn btn-sm btn-solid" id="syncEnableBtn" type="button">连接并启用线上同步</button>
+            <button class="btn btn-sm btn-ghost" id="syncTestBtn" type="button">测试连接</button>
+            <button class="btn btn-sm btn-ghost" id="syncDisableBtn" type="button">关闭同步（回到本地）</button>
+          </div>
+          <div class="time" id="syncHint" style="margin-top:8px"></div>
+        </div>
         <div class="card">
           <h3 class="card-title"><span class="fr">Données</span> 数据管理</h3>
           <p class="time">本店数据保存在当前浏览器 localStorage。可导出备份，或恢复为初始示例数据。</p>
@@ -973,29 +990,44 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   var FEATHER_COST=150;
   var DATA_KEY='aube_maison_v1';
 
-  /* ===== Supabase 后端配置（多人共享）=====
-   * 填入 Supabase Project URL 与 publishable/anon key 即启用后端模式；
-   * 留空或网络不可用时自动降级为浏览器本地模式，页面照常可用。 */
-  var SUPA_URL='https://env-d3g7p5dxa50ec4ab3.api.tcloudbasegateway.com/supabase';
-  var SUPA_KEY='eyJhbGciOiJSUzI1NiIsImtpZCI6ImExZjk1MjYzLWM1N2UtNDNmOS05ODQ4LTM0YmU1MzVmMzQ1ZCJ9.eyJpc3MiOiJodHRwczovL2Vudi1kM2c3cHhkYWs1MGViNGFiMy5hcC1zaGFuZ2hhaS50Y2ItYXBpLnRlbmNlbnRjbG91ZGFwaS5jb20iLCJzdWIiOiJhbm9uIiwiYXVkIjoiZW52LWQzZzdweGRhazUwZWI0YWIzIiwiZXhwIjo0MDcwOTA2NTE3LCJpYXQiOjE3OTg3NTkzMTcsIm5vbmNlIjoiMTlWSmNxZHpSNHl4SW5YalhkZDhZQSIsImF0X2hhc2giOiIxOVZKY3FkelI0eXhJblhqWGRkOFlBIiwibmFtZSI6IkFub255bW91cyIsInNjb3BlIjoiYW5vbnltb3VzIiwicHJvamVjdF9pZCI6ImVudi1kM2c3cHhkYWs1MGViNGFiMyIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.fcQ0CZQ7dTFN9vSlwA6uBByc97PiBaII-cDXDxOz8wXweMxA9WlLaxWmRHNLG7_L577Mkca2uioedJ3ttE2-Ijx9T0zGC-Gp67X87qvCOfPAViFZ3_e3Y2Ux26BzOdmQLg0DY9JVmLpUTL6cgxG-VaPsbKtASQHaR89fah-Um1L61wGiHeWHJysvY9f46q_RxXuYJVwTDO6nb3bGVU2EN2BFDQ85DTRzygv_Twgh0QUZFnoKn1-KULnoonM1tj-7g2VVDBOcYPVWsLlVPU9bh6yiESR00au2LnnXF_6HFuc9Wnyka-9Ed8Q0DF6mjrnpfolnyBkVzSqmIv1LardoF_PyR3nGUN1cB_vv4vH1HpV32MVa87_I8KCdJdT6_t-dAbxrERbwe7kA4REz7POOsIOQHra1vC8s1JXaqTp2Lab3bKguLJhr7k2CzMlbI9jk6MsYnSznLijCwLEXlz2XThCD_jR_V8_DhLl9InEt4P8vEawMQEF0lCQhfbRc75Wikd9hYpIDJr9JSfEjns-kMOcRYIS4b6fdGaUcss4bwCC_wCwjR5WBVmLWlbDSyegcDGMt67JhN9vzJI6i5Ja7nrChHQpXLHduyYGE7A4LHeq_HtfeQr-KJTVIJ8W9hJ1K9e-Bv14u7DbJCgrnDJGVNa8qNiDBDjGzOMTL0ie6vOY';
-  // 云端数据面网关激活后置 true（并把下方 SUPA_URL/SUPA_KEY 换成有效环境），即可切到多人共享后端
-  var BE=false;
+  /* ===== 线上同步配置（店长设置里可填，无需改代码）=====
+   * 支持两种云端协议：
+   *   - gateway（推荐）：单端点 JSON 网关，POST {action, p_token, ...args} → 返回 {snapshot} 或快照
+   *     YesApi 云函数 / Cloudflare Worker / 自建后端 / 任意支持 CORS 的 JSON 服务都可对接
+   *   - supabase：Supabase/PostgREST 兼容，POST {URL}/rest/v1/rpc/{fn}
+   * 未配置或网络不可用时自动降级为浏览器本地模式，页面照常可用。 */
+  var SYNC_KEY='aube_sync_cfg_v1';
+  var SYNC=(function(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{on:false,url:'',key:'',mode:'gateway'};}
+    catch(e){return {on:false,url:'',key:'',mode:'gateway'};}})();
+  function saveSync(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(SYNC));}catch(e){}}
+  var BE=!!(SYNC.on&&SYNC.url);
+  var SUPA_URL=SYNC.url||'';
+  var SUPA_KEY=SYNC.key||'';
   var SESS_KEY='aube_sess_v2'; // 保存 {token, my_uid, my_no, my_nick, my_phone, manager}
   var SESS=(function(){try{return JSON.parse(localStorage.getItem(SESS_KEY))||null;}catch(e){return null;}})();
   function saveSess(){try{if(SESS)localStorage.setItem(SESS_KEY,JSON.stringify(SESS));else localStorage.removeItem(SESS_KEY);}catch(e){}}
   function tok(){return SESS?SESS.token:null;}
-  function rpcErr(j){return (j&&(j.message||j.error||j.hint))||'请求失败';}
+  function rpcErr(j){return (j&&(j.message||j.error||j.hint||j.msg))||'请求失败';}
   function rpc(fn,args){
-    if(!BE)return Promise.reject(new Error('后端未配置'));
+    if(!BE)return Promise.reject(new Error('线上同步未开启'));
     var body=Object.assign({},args||{});
-    return fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{
-      method:'POST',
-      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
-      body:JSON.stringify(body)
-    }).then(function(r){return r.json().then(function(j){
-      if(!r.ok)throw new Error(rpcErr(j));
-      return j;
-    });});
+    var url,headers;
+    if(SYNC.mode==='supabase'){
+      url=SUPA_URL.replace(/\/$/,'')+'/rest/v1/rpc/'+fn;
+      headers={'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'};
+    }else{
+      url=SUPA_URL;
+      body.action=fn;
+      headers={'Content-Type':'application/json'};
+      if(SUPA_KEY){headers['apikey']=SUPA_KEY;headers['Authorization']='Bearer '+SUPA_KEY;}
+    }
+    return fetch(url,{method:'POST',headers:headers,body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){
+        if(!r.ok||(j&&j.ret&&j.ret!==200&&j.ret!==0))throw new Error(rpcErr(j));
+        // gateway 模式允许后端把快照包在 data 或 snapshot 里
+        if(SYNC.mode==='gateway'&&j&&j.data&&!j.ok&&!j.snapshot&&!j.program)return j.data;
+        return j;
+      });});
   }
   // 把服务端快照映射进前端 S，并同步身份/积分/所有栏目
   function applySnap(snap){
@@ -1053,7 +1085,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   }
   // 后端模式：把 dataURL/文件 上传 Storage，返回公开 URL；本地模式原样返回 dataURL
   function uploadMedia(pick,cb){
-    if(!BE){cb();return;}
+    if(!BE||SYNC.mode!=='supabase'){cb();return;}
     var tasks=[],imgs=[],vids=[];
     function upBlob(blob,ext){
       var path='u'+(SESS&&SESS.my_uid?SESS.my_uid.replace(/[^a-zA-Z0-9]/g,'').slice(0,12):'g')+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,7)+'.'+ext;
@@ -2038,8 +2070,51 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     document.getElementById('setMailOpen').value=S.mailbox.open?'true':'false';
     document.getElementById('setMailTitle').value=S.mailbox.title||'';
     document.getElementById('setMailDesc').value=S.mailbox.desc||'';
+    document.getElementById('syncUrl').value=SYNC.url||'';
+    document.getElementById('syncKey').value=SYNC.key||'';
+    document.getElementById('syncMode').value=SYNC.mode||'gateway';
+    updateSyncChip();
     renderOwnerWhispers();renderOrders();renderMemberRoster();
   }
+  function updateSyncChip(){
+    var chip=document.getElementById('syncStateChip'),hint=document.getElementById('syncHint');
+    if(!chip)return;
+    if(BE){chip.textContent='● 线上同步';chip.className='chip rose';if(hint)hint.textContent='已连接：'+(SYNC.url||'');}
+    else{chip.textContent='本地模式';chip.className='chip';if(hint)hint.textContent='当前数据仅存于本浏览器；填入云端端点并连接后即可跨设备同步。';}
+  }
+  function applySyncConfig(on){
+    SYNC.url=document.getElementById('syncUrl').value.trim();
+    SYNC.key=document.getElementById('syncKey').value.trim();
+    SYNC.mode=document.getElementById('syncMode').value;
+    SYNC.on=!!on&&!!SYNC.url;
+    saveSync();
+    if(!SYNC.on){BE=false;SUPA_URL='';SUPA_KEY='';SESS=null;saveSess();updateSyncChip();toast('已关闭线上同步，回到本地模式');return;}
+    BE=true;SUPA_URL=SYNC.url;SUPA_KEY=SYNC.key;
+    rpc('get_snapshot',{p_token:tok()}).then(function(s){
+      if(s&&s.ok){applySnap(s);updateSyncChip();toast('线上同步已连接，数据已与云端同步 ✦');}
+      else{throw new Error('云端未返回有效快照');}
+    }).catch(function(e){
+      BE=false;SYNC.on=false;SUPA_URL='';SUPA_KEY='';saveSync();updateSyncChip();
+      toast('连接失败（'+e.message+'），已保持本地模式');
+    });
+  }
+  document.getElementById('syncEnableBtn').addEventListener('click',function(){applySyncConfig(true);});
+  document.getElementById('syncTestBtn').addEventListener('click',function(){
+    var url=document.getElementById('syncUrl').value.trim();
+    if(!url){toast('请先填写同步服务地址');return;}
+    var prev={on:SYNC.on,url:SYNC.url,key:SYNC.key,mode:SYNC.mode};
+    SYNC={on:true,url:url,key:document.getElementById('syncKey').value.trim(),mode:document.getElementById('syncMode').value};
+    BE=true;SUPA_URL=SYNC.url;SUPA_KEY=SYNC.key;
+    rpc('get_snapshot',{p_token:tok()}).then(function(s){
+      SYNC=prev;BE=!!(prev.on&&prev.url);SUPA_URL=prev.url||'';SUPA_KEY=prev.key||'';
+      if(s&&s.ok)toast('测试成功：云端可达且返回了 '+((s.threads||[]).length)+' 条帖子 ✓');
+      else toast('云端可达，但响应格式不符，请确认服务端实现');
+    }).catch(function(e){
+      SYNC=prev;BE=!!(prev.on&&prev.url);SUPA_URL=prev.url||'';SUPA_KEY=prev.key||'';
+      toast('测试失败：'+e.message);
+    });
+  });
+  document.getElementById('syncDisableBtn').addEventListener('click',function(){applySyncConfig(false);});
   function renderMemberRoster(){
     var box=document.getElementById('memberRoster');if(!box)return;
     document.getElementById('memberCount').textContent=S.accounts.length;
