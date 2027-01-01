@@ -762,7 +762,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   .monogram{width:32px;height:32px;font-size:13px}
   .brand-txt .fr{font-size:16px}
   .brand-txt .cn{display:none}
-  .topbar #topHallBtn,.topbar #livePill,.topbar a.btn,.topbar #managerBtn,.topbar #identityBtn,.topbar #ownerChip,.topbar #backPrevBtn{display:none!important}
+  .topbar #topHallBtn,.topbar #livePill,.topbar a.btn,.topbar #managerBtn,.topbar #identityBtn,.topbar #ownerChip,.topbar #backPrevBtn,.topbar #managerSettingsBtn{display:none!important}
   .topbar .btn-sm{padding:7px 11px;font-size:12px;min-height:36px}
 
   /* 底部固定 Tab 栏 */
@@ -888,6 +888,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     </button>
     <a class="btn btn-sm" href="https://space.bilibili.com/3747582746562151?spm_id_from=333.1007.0.0" target="_blank" rel="noopener">前往主播主页 ↗</a>
     <span class="owner-chip hidden" id="ownerChip">✦ 店长模式</span>
+    <button class="btn btn-sm btn-ghost hidden" id="managerSettingsBtn" type="button" title="店长设置（仅店长可见）">⚙ 店长设置</button>
     <button class="btn btn-sm btn-solid" id="accountBtn" type="button">注册 / 登录</button>
     <button class="btn btn-sm btn-ghost hidden" id="identityBtn" type="button">访客设定</button>
     <button class="btn btn-sm btn-ghost" id="managerBtn" type="button">店长入口</button>
@@ -1301,6 +1302,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     <button class="mt-item" data-mt="forum" type="button"><span class="mt-ico">☕</span><span class="mt-txt">论坛</span></button>
     <button class="mt-item" data-mt="feathers" type="button"><span class="mt-ico">❧</span><span class="mt-txt">羽毛</span></button>
     <button class="mt-item" data-mt="hall" type="button"><span class="mt-ico">✦</span><span class="mt-txt">全部栏目</span></button>
+    <button class="mt-item hidden" data-mt="settings" id="mtSettings" type="button"><span class="mt-ico">⚙</span><span class="mt-txt">店长设置</span></button>
   </nav>
 </div>
 
@@ -1723,6 +1725,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     if(prev)go(prev,true);
     updateBackBtn();
   });
+  document.getElementById('managerSettingsBtn').addEventListener('click',function(){go('settings');});
   document.querySelectorAll('.nav-item[data-view]').forEach(function(n){
     n.addEventListener('click',function(){go(n.dataset.view);});
   });
@@ -2951,6 +2954,8 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     document.body.classList.toggle('on-home',curView==='home');
     document.getElementById('ownerChip').classList.toggle('hidden',!S.managerMode);
     document.getElementById('adminGroup').classList.toggle('hidden',!S.managerMode);
+    document.getElementById('managerSettingsBtn').classList.toggle('hidden',!S.managerMode);
+    document.getElementById('mtSettings').classList.toggle('hidden',!S.managerMode);
     document.getElementById('managerBtn').textContent=S.managerMode?'退出店长模式':'店长入口';
     var a=currentAccount();
     document.getElementById('accountBtn').textContent=a?('No.'+String(a.no).padStart(4,'0')+' · '+a.nick):'注册 / 登录';
