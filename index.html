@@ -2506,9 +2506,9 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       c.addEventListener('click',function(){go(c.dataset.go);});
     });
   }
-  function openHall(){document.getElementById('hallMask').classList.add('show');}
+  function openHall(){go('home');document.getElementById('hallMask').classList.add('show');}
   document.getElementById('hallBtn').addEventListener('click',openHall);
-  document.getElementById('topHallBtn').addEventListener('click',function(){go('home');openHall();});
+  document.getElementById('topHallBtn').addEventListener('click',openHall);
   document.getElementById('homeBrand').addEventListener('click',function(){go('home');});
   document.getElementById('hallClose').addEventListener('click',function(){
     document.getElementById('hallMask').classList.remove('show');
