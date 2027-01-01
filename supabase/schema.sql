@@ -304,7 +304,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
   declare
     m members;
     tok text;
-    nick text;
+    v_nick text;
   begin
     if p_phone !~ '^1[3-9][0-9]{9}$' then raise exception '请输入正确的 11 位手机号'; end if;
     if not exists(select 1 from sms_codes where phone = p_phone and code = p_code and expires_at > now()) then
@@ -314,12 +314,12 @@ returns jsonb language plpgsql security definer set search_path = public as $$
     tok := gen_random_uuid()::text;
     select * into m from members where phone = p_phone;
     if m.id is null then
-      nick := coalesce(nullif(trim(coalesce(p_nick,'')),''), '常客'||right(p_phone,4));
+      v_nick := coalesce(nullif(trim(coalesce(p_nick,'')),''), '常客'||right(p_phone,4));
       insert into members(phone, nick, session_token, daily_date)
-        values (p_phone, nick, tok, _today()) returning * into m;
+        values (p_phone, v_nick, tok, _today()) returning * into m;
     else
-      nick := coalesce(nullif(trim(coalesce(p_nick,'')),''), m.nick);
-      update members set session_token = tok, nick = nick where id = m.id returning * into m;
+      v_nick := coalesce(nullif(trim(coalesce(p_nick,'')),''), m.nick);
+      update members set session_token = tok, nick = v_nick where id = m.id returning * into m;
     end if;
     return jsonb_build_object(
       'token', tok, 'no', 'No.'||lpad(m.no::text,4,'0'), 'nick', m.nick,
