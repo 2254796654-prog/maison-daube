@@ -954,6 +954,10 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
           <div class="field" style="margin-top:10px"><label>协议类型</label>
             <select id="syncMode"><option value="gateway">通用 JSON 网关（YesApi / Worker / 自建后端）</option><option value="supabase">Supabase / PostgREST 兼容</option></select>
           </div>
+          <div class="form-row" style="margin-top:10px;align-items:flex-end">
+            <div class="field"><label>CloudBase 快捷填入（环境 ID）</label><input id="syncCbEnv" placeholder="env-xxxxxxxx，自动拼好地址并选对协议"></div>
+            <button class="btn btn-sm" id="syncCbFill" type="button">一键填入 CloudBase</button>
+          </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
             <button class="btn btn-sm btn-solid" id="syncEnableBtn" type="button">连接并启用线上同步</button>
             <button class="btn btn-sm btn-ghost" id="syncTestBtn" type="button">测试连接</button>
@@ -2115,6 +2119,13 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     });
   });
   document.getElementById('syncDisableBtn').addEventListener('click',function(){applySyncConfig(false);});
+  document.getElementById('syncCbFill').addEventListener('click',function(){
+    var env=document.getElementById('syncCbEnv').value.trim();
+    if(!/^env-[a-z0-9]+$/i.test(env)){toast('请填写正确的 CloudBase 环境 ID（env- 开头）');return;}
+    document.getElementById('syncUrl').value='https://'+env+'.api.tcloudbasegateway.com/supabase';
+    document.getElementById('syncMode').value='supabase';
+    toast('已填好 CloudBase 地址与协议，点「连接并启用」即可');
+  });
   function renderMemberRoster(){
     var box=document.getElementById('memberRoster');if(!box)return;
     document.getElementById('memberCount').textContent=S.accounts.length;
