@@ -1185,8 +1185,20 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       });});
   }
   // 把服务端快照映射进前端 S，并同步身份/积分/所有栏目
+  var lastSnapFingerprint='';
+  function snapFingerprint(s){
+    // 只取会影响用户可见内容的核心字段，避免时间戳抖动造成误刷新
+    return JSON.stringify({
+      program:s.program, journal:s.journal, videos:s.videos, whispers:s.whispers,
+      mailbox:s.mailbox, orders:s.orders, recordings:s.recordings, captain:s.captain,
+      threads:s.threads, roster:s.roster, stats:s.stats, manager:s.manager,
+      my_no:s.my_no, my_nick:s.my_nick, feathers:s.feathers, ledger:s.ledger,
+      dailyEarn:s.dailyEarn, settings:s.settings
+    });
+  }
   function applySnap(snap){
     if(!snap||!snap.ok)return;
+    lastSnapFingerprint=snapFingerprint(snap);
     S.program=snap.program||[];
     S.journal=snap.journal||[];
     S.videos=snap.videos||[];
@@ -1238,6 +1250,41 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     return rpc('get_snapshot',{p_token:tok()}).then(function(s){applySnap(s);if(msg)toast(msg);})
       .catch(function(err){toast('同步失败：'+err.message);});
   }
+  // 实时刷新：轮询云端快照，仅在内容变化时无感更新，不打断输入/弹窗/视频播放
+  var REALTIME_MS=10000,rtBusy=false,rtPending=false;
+  function userIsEditing(){
+    if(document.getElementById('modalMask').classList.contains('show'))return true;
+    var ae=document.activeElement;
+    if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return true;
+    if(document.querySelector('.video-embed iframe,.video-embed video:not([paused])')){
+      // 正在播放的内联视频不打断（iframe 一律视为可能正在播放）
+      if(document.querySelector('.video-embed iframe'))return true;
+    }
+    return false;
+  }
+  function realtimeTick(){
+    if(!BE||rtBusy)return;
+    if(document.hidden)return; // 后台标签页暂停
+    rtBusy=true;
+    rpc('get_snapshot',{p_token:tok()}).then(function(s){
+      rtBusy=false;
+      if(!s||!s.ok)return;
+      if(snapFingerprint(s)===lastSnapFingerprint)return; // 无变化，不重绘
+      if(userIsEditing()){rtPending=true;return;}          // 正在操作，稍后再刷
+      applySnap(s);
+    }).catch(function(){rtBusy=false;});
+  }
+  // 空闲时补刷一次被延迟的更新
+  setInterval(function(){
+    if(rtPending&&!userIsEditing()){
+      rtPending=false;
+      realtimeTick();
+    }
+  },2000);
+  setInterval(realtimeTick,REALTIME_MS);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&BE){rtPending=false;realtimeTick();}
+  });
   // 后端模式：把 dataURL/文件 上传 Storage，返回公开 URL；本地模式原样返回 dataURL
   function uploadMedia(pick,cb){
     if(!BE||SYNC.mode!=='supabase'){cb();return;}
@@ -2277,7 +2324,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
   function updateSyncChip(){
     var chip=document.getElementById('syncStateChip'),hint=document.getElementById('syncHint');
     if(!chip)return;
-    if(BE){chip.textContent='● 线上同步';chip.className='chip rose';if(hint)hint.textContent='已连接：'+(SYNC.url||'');}
+    if(BE){chip.textContent='● 实时同步中';chip.className='chip rose';if(hint)hint.textContent='已连接云端，每 '+REALTIME_MS/1000+' 秒自动同步一次，多人数据实时可见：'+(SYNC.url||'');}
     else{chip.textContent='本地模式';chip.className='chip';if(hint)hint.textContent='当前数据仅存于本浏览器；填入云端端点并连接后即可跨设备同步。';}
   }
   function applySyncConfig(on){
