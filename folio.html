@@ -346,7 +346,7 @@ function targets(){
 const K={x:14,y:14,z:16,rx:16,ry:16,rz:14,s:170,o:16,open:18},C={x:18,y:18,z:18,rx:18,ry:18,rz:18,s:21,o:8,open:9};
 function tick(dt){
   const now=performance.now()*.001;
-  if(!drag&&!stageDrag&&!focusB&&mode==='orbit'){phase+=phaseV*dt*.03;phaseV*=.93;dt*60;}
+  if(!drag&&!stageDrag&&!focusB&&mode==='orbit'){const f=dt*60;phase+=phaseV*f*.03;phaseV*=Math.pow(.93,f);}
   targets();
   BOOKS.forEach(b=>{
     for(const k in K){if(drag&&drag.b===b&&(k==='x'||k==='y'))continue;
@@ -374,7 +374,9 @@ function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;
     if(!b.introDone){b.p.s=.15;b.p.o=0;}
   });}
   tick(dt);requestAnimationFrame(loop);}
-document.fonts.ready.then(()=>{t0=performance.now();last=t0;requestAnimationFrame(loop);});
+// 立即启动渲染，不阻塞在字体加载（国内网络下 Google Fonts 可能超时）
+t0=performance.now();last=t0;requestAnimationFrame(loop);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{sizes();});
 
 /* ---------- 聚焦面板 ---------- */
 function tip(txt,sub){const t=$('#tip');t.innerHTML=txt+(sub?`<span>${sub}</span>`:'');t.classList.add('on');}
@@ -399,6 +401,7 @@ $('#pSave').onclick=()=>{if(!focusB)return;const g=focusB.go;
 
 /* ---------- 收藏夹 ---------- */
 function renderShelf(){const box=$('#shelfList');
+  $('#shelfN').textContent=saved.size; // 同步收藏数量角标
   if(!saved.size){box.innerHTML='<div class="e">还没有收藏，翻开一间房试试。</div>';return;}
   box.innerHTML=[...saved].map(g=>{const b=BOOKS.find(x=>x.go===g);return `<i data-g="${g}" style="background:${b.bg}" title="${b.t}">${b.sym}</i>`;}).join('');
   box.querySelectorAll('i').forEach(el=>el.onclick=()=>{const b=BOOKS.find(x=>x.go===el.dataset.g);openFocus(b);$('#shelfDrop').classList.remove('on');});}
@@ -454,7 +457,7 @@ function endPointer(e){
   if(stageDrag)stageDrag=null;
 }
 stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',endPointer);
-stage.addEventListener('wheel',e=>{e.preventDefault();if(focusB)return;phaseV+=e.deltaY*.0022;},{passive:false});
+stage.addEventListener('wheel',e=>{e.preventDefault();if(focusB)return;phaseV+=e.deltaY*.0022*3;},{passive:false});
 
 /* ---------- 布局切换 / CTA ---------- */
 $('#cta').onclick=()=>{actx();blip(720,.1,.05);mode=mode==='orbit'?'grid':'orbit';document.body.classList.toggle('grid',mode==='grid');
