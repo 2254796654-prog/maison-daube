@@ -639,9 +639,7 @@ body.theme-light .salon{
 }
 .tour-canvas{position:absolute;inset:0;z-index:0;cursor:grab;overflow:hidden}
 .tour-canvas.drag{cursor:grabbing}
-.tour-bg{position:absolute;inset:-6%;background-image:url('assets/salon-dark.webp');background-position:center 24%;background-size:cover;
-  background-repeat:no-repeat;will-change:transform;transition:background-image .5s}
-body.theme-light .tour-bg{background-image:url('assets/salon-light.webp');background-position:center 22%}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 .tour-shade{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(60% 85% at 0 68%,rgba(12,9,7,.78),rgba(12,9,7,.36) 48%,transparent 100%),linear-gradient(180deg,rgba(12,9,7,.55),transparent 26%),linear-gradient(0deg,rgba(12,9,7,.62),transparent 22%)}
 body.theme-light .tour-shade{
@@ -1254,7 +1252,7 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
         <!-- ========== 漫步黎明之屋（Walk the Maison · 交互漫游首页） ========== -->
         <div class="salon" id="salon">
           <div class="tour-canvas" id="tourCanvas">
-            <div class="tour-bg" id="tourBg" aria-hidden="true"></div>
+            <canvas id="cv" aria-label="Maison d’Aube 咖啡馆全景，拖动环视" tabindex="0"></canvas>
             <div class="tour-shade" aria-hidden="true"></div>
             <div class="tour-pins" id="tourPins"></div>
           </div>
@@ -3131,10 +3129,10 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     });
   });
 
-  /* ============ 漫步黎明之屋引擎（Walk the Maison） ============ */
+  /* ============ 漫步黎明之屋 · WebGL 全景咖啡馆漫游引擎 ============ */
   (function(){
     var SALON=document.getElementById('salon');
-    var canvas=document.getElementById('tourCanvas'),bg=document.getElementById('tourBg');
+    var canvas=document.getElementById('cv'),wrap=document.getElementById('tourCanvas');
     var pinsBox=document.getElementById('tourPins'),head=document.getElementById('tourHead');
     var titleEl=document.getElementById('tourTitle'),descEl=document.getElementById('tourDesc');
     var chipsBox=document.getElementById('tourChips'),planBox=document.getElementById('tourPlan');
@@ -3142,55 +3140,119 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     var boxBtn=document.getElementById('tourBoxBtn'),boxN=document.getElementById('tourBoxN');
     var veil=document.getElementById('tourVeil');
     if(!SALON||!canvas)return;
-    // 10 个房间（对应真实栏目）+ 场景中的热点坐标
+    // 10 个房间（对应真实栏目）+ 锚定在全景纹理上的世界坐标 (0~1)
     var ROOMS=[
-      {go:'program',sym:'Ⅰ',t:'本周节目单',fr:'La Programmation',cat:'走进店里',d:'周一至周日整整七天的直播安排，杂谈、歌回、游戏与创作，每一场都留着灯等你。',x:62,y:34},
-      {go:'journal',sym:'Ⅱ',t:'店长日志',fr:'Le Journal',cat:'走进店里',d:'开店前后的琐碎与心事，写在每日的小票上，像一张带着余温的收据。',x:78,y:48},
-      {go:'about',sym:'Ⅲ',t:'关于店长',fr:'À Propos',cat:'走进店里',d:'同一间 Maison d’Aube，白昼与夜晚两种光景，一位店长，两副透明底形象。',x:84,y:68},
-      {go:'recordings',sym:'▦',t:'录播日历',fr:'Archives',cat:'走进店里',d:'按日期回看每一场直播，带金点的日子藏着录播，点开就能重温那晚的声音。',x:66,y:79},
-      {go:'captain',sym:'♛',t:'舰长回馈',fr:'Mécènes',cat:'走进店里',d:'给一路相伴的舰长们的一封感谢信，与店长准备的小小心意。',x:43,y:26},
-      {go:'forum',sym:'☕',t:'客人论坛',fr:'Le Salon',cat:'客人互动',d:'常客们的茶水间，聊聊近况、分享碎碎念，也顺便攒几根羽毛。',x:34,y:62},
-      {go:'videos',sym:'▷',t:'视频鉴赏',fr:'Cinéma',cat:'客人互动',d:'投递想让店长看的视频，B站、YouTube 直接站内点开就能看。',x:24,y:40},
-      {go:'whispers',sym:'✉',t:'悄悄话',fr:'Confidences',cat:'客人互动',d:'只属于你与店长的一封信，别人看不见，安静地放在信笺里。',x:52,y:74},
-      {go:'feathers',sym:'❧',t:'羽毛积分',fr:'Les Plumes',cat:'客人互动',d:'签到、发帖、请喝一杯……攒起羽毛，换一杯店长亲手冲的咖啡。',x:88,y:33},
-      {go:'mailbox',sym:'✦',t:'留言箱',fr:'Boîte aux Lettres',cat:'客人互动',d:'一封封翻开的隐藏留言，背面写着没说出口的话，等你轻轻翻牌。',x:46,y:52}
+      {go:'program',sym:'Ⅰ',t:'本周节目单',fr:'La Programmation',d:'周一至周日整整七天的直播安排，杂谈、歌回、游戏与创作，每一场都留着灯等你。',u:.62,v:.34},
+      {go:'journal',sym:'Ⅱ',t:'店长日志',fr:'Le Journal',d:'开店前后的琐碎与心事，写在每日的小票上，像一张带着余温的收据。',u:.78,v:.48},
+      {go:'about',sym:'Ⅲ',t:'关于店长',fr:'À Propos',d:'同一间 Maison d’Aube，白昼与夜晚两种光景，一位店长，两副透明底形象。',u:.84,v:.68},
+      {go:'recordings',sym:'▦',t:'录播日历',fr:'Archives',d:'按日期回看每一场直播，带金点的日子藏着录播，点开就能重温那晚的声音。',u:.66,v:.79},
+      {go:'captain',sym:'♛',t:'舰长回馈',fr:'Mécènes',d:'给一路相伴的舰长们的一封感谢信，与店长准备的小小心意。',u:.43,v:.26},
+      {go:'forum',sym:'☕',t:'客人论坛',fr:'Le Salon',d:'常客们的茶水间，聊聊近况、分享碎碎念，也顺便攒几根羽毛。',u:.34,v:.62},
+      {go:'videos',sym:'▷',t:'视频鉴赏',fr:'Cinéma',d:'投递想让店长看的视频，B站、YouTube 直接站内点开就能看。',u:.24,v:.40},
+      {go:'whispers',sym:'✉',t:'悄悄话',fr:'Confidences',d:'只属于你与店长的一封信，别人看不见，安静地放在信笺里。',u:.52,v:.74},
+      {go:'feathers',sym:'❧',t:'羽毛积分',fr:'Les Plumes',d:'签到、发帖、请喝一杯……攒起羽毛，换一杯店长亲手冲的咖啡。',u:.88,v:.33},
+      {go:'mailbox',sym:'✦',t:'留言箱',fr:'Boîte aux Lettres',d:'一封封翻开的隐藏留言，背面写着没说出口的话，等你轻轻翻牌。',u:.46,v:.52}
     ];
-    var saved={},cur=-1,openPin=null,ox=0,oy=0,tx=0,ty=0,drag=null,panX=0,panY=0,plan=false,pinsOn=true;
-    // 构建热点
+    var saved={},openPin=null,cur=-1,plan=false,pinsOn=true;
+    // 相机：cx/cy 中心 UV，zoom 缩放，ab 灯光（0 夜色 / 1 白昼），dim 明暗
+    var cam={cx:.5,cy:.5,zoom:1,tx:.5,ty:.5,tzoom:1,ab:0,tab:0,dim:1,tdim:1};
+    var W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2),visU=1,visV=1;
+    var drag=null,keys={},gl=null,prog=null,texA=null,texB=null,texReady=false,useGL=false;
+
+    /* ---------- WebGL 全景渲染器 ---------- */
+    function initGL(){
+      try{gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl');}catch(e){}
+      if(!gl)return false;
+      var VS='attribute vec2 a_pos;varying vec2 v;void main(){v=vec2(a_pos.x*.5+.5,.5-a_pos.y*.5);gl_Position=vec4(a_pos,0.,1.);}';
+      var FS='precision mediump float;varying vec2 v;'
+        +'uniform sampler2D texA,texB;uniform vec4 uCam;uniform float ab,dim,time;uniform vec2 res;'
+        +'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
+        +'void main(){'
+        +'vec2 uv=clamp(uCam.xy+(v-.5)*uCam.zw,0.,1.);'
+        +'vec3 a=texture2D(texA,uv).rgb,b=texture2D(texB,uv).rgb;'
+        +'vec3 col=mix(a,b,ab);'
+        +'vec2 lp=(v-vec2(.55,.22))*vec2(1.15,1.55);'
+        +'float lamp=exp(-dot(lp,lp)*3.0);'
+        +'col+=vec3(.15,.10,.045)*lamp*(1.-ab*.5);'
+        +'float vig=1.-.38*dot(v-.5,v-.5);col*=vig*dim;'
+        +'col+=(hash(v*res+time)-.5)*.016;'
+        +'gl_FragColor=vec4(col,1.);}';
+      function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
+        if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;}
+      prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+      gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return false;
+      gl.useProgram(prog);
+      var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+      var loc=gl.getAttribLocation(prog,'a_pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      ['texA','texB','uCam','ab','dim','time','res'].forEach(function(n){prog[n]=gl.getUniformLocation(prog,n);});
+      gl.uniform1i(prog.texA,0);gl.uniform1i(prog.texB,1);
+      function tex(url,unit){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([30,24,20,255]));
+        var im=new Image();im.onload=function(){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);texReady=true;};
+        im.src=url;return t;}
+      texA=tex('assets/salon-dark.webp',0);texB=tex('assets/salon-light.webp',1);
+      return true;
+    }
+    useGL=initGL();
+    if(!useGL){ // WebGL 不可用时降级为 CSS 全景平移
+      wrap.style.backgroundImage="url('assets/salon-dark.webp')";
+      wrap.style.backgroundSize='cover';wrap.style.backgroundPosition='center';
+    }
+    function resize(){
+      W=wrap.clientWidth||innerWidth;H=wrap.clientHeight||innerHeight;DPR=Math.min(devicePixelRatio||1,2);
+      canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+      if(useGL)gl.viewport(0,0,canvas.width,canvas.height);
+      var ta=1400/788,sa=W/H;
+      if(sa>ta){visU=1;visV=ta/sa;}else{visV=1;visU=sa/ta;}
+      clampCam();
+    }
+    function clampCam(){
+      var hu=visU/cam.zoom*.5,hv=visV/cam.zoom*.5;
+      cam.tx=Math.max(hu,Math.min(1-hu,cam.tx));cam.ty=Math.max(hv,Math.min(1-hv,cam.ty));
+    }
+    addEventListener('resize',resize);resize();
+    // 世界 UV → 屏幕像素（与着色器使用同一相机参数）
+    function project(u,v){
+      var vu=visU/cam.zoom,vv=visV/cam.zoom;
+      return {x:((u-cam.cx)/vu+.5)*W,y:((v-cam.cy)/vv+.5)*H};
+    }
+
+    /* ---------- 构建热点 / chips / 一览 / 小地图 ---------- */
     pinsBox.innerHTML=ROOMS.map(function(r,i){
-      var left=r.x<50?'':' left';
-      return '<div class="pin'+left+'" data-i="'+i+'" style="left:'+r.x+'%;top:'+r.y+'%">'
+      var left=r.u<.5?'':' left';
+      return '<div class="pin'+left+'" data-i="'+i+'">'
         +'<button class="tour-pin-dot" type="button" aria-label="'+r.t+'"></button>'
         +'<span class="tour-pin-tag">'+r.t+'</span>'
         +'<div class="tour-pop"><div class="pf">'+r.fr+'</div><h3>'+r.t+'</h3><p>'+r.d+'</p>'
         +'<div class="row"><button class="btn-go" data-go="'+r.go+'" type="button">进入房间 →</button>'
         +'<button class="btn-save" data-save="'+r.go+'" type="button">收进收藏</button></div></div></div>';
     }).join('');
-    // 底部房间 chips
     chipsBox.innerHTML=ROOMS.map(function(r,i){return '<button data-i="'+i+'" type="button">'+r.t+'</button>';}).join('');
-    // 房间一览（Plan 模式）卡片
     planBox.innerHTML='<div class="tour-plan-inner"><h2>十间房，一座黎明之屋</h2>'
       +'<p class="tp-sub">点选任意房间，推门进入真实内容</p><div class="tour-plan-grid">'
-      +ROOMS.map(function(r,i){return '<div class="tp-card" data-go="'+r.go+'"><div class="tp-emblem">'+r.sym+'</div>'
+      +ROOMS.map(function(r){return '<div class="tp-card" data-go="'+r.go+'"><div class="tp-emblem">'+r.sym+'</div>'
         +'<div class="tp-fr">'+r.fr+'</div><div class="tp-t">'+r.t+'</div><div class="tp-d">'+r.d.slice(0,26)+'…</div></div>';}).join('')
       +'</div></div>';
-    // 平面小地图
     mapBox.innerHTML='<svg viewBox="0 0 300 200" aria-hidden="true">'
       +'<rect x="8" y="8" width="284" height="184" rx="18" fill="none" stroke="var(--t-line)" stroke-width="2"/>'
       +'<path d="M40 100 Q150 40 260 100 M40 100 Q150 160 260 100 M150 30 L150 170" fill="none" stroke="var(--t-line)" stroke-width="1.5" stroke-dasharray="4 4"/>'
-      +ROOMS.map(function(r,i){return '<circle class="mp-dot" data-i="'+i+'" cx="'+(20+r.x*2.6).toFixed(0)+'" cy="'+(16+r.y*1.68).toFixed(0)+'" r="5"/>';}).join('')
+      +ROOMS.map(function(r,i){return '<circle class="mp-dot" data-i="'+i+'" cx="'+(20+r.u*260).toFixed(0)+'" cy="'+(16+r.v*168).toFixed(0)+'" r="5"/>';}).join('')
       +'</svg>';
     var pins=[].slice.call(pinsBox.querySelectorAll('.pin'));
     var chips=[].slice.call(chipsBox.querySelectorAll('button'));
     var mpDots=[].slice.call(mapBox.querySelectorAll('.mp-dot'));
     function closePop(){openPin=null;pins.forEach(function(p){p.classList.remove('on');});}
-    function setHead(i,sw){
-      var r=ROOMS[i];
-      titleEl.innerHTML=r.t;descEl.textContent=r.d;
-      if(sw){head.classList.remove('sw');void head.offsetWidth;head.classList.add('sw');}
-    }
+    function setHead(i,sw){var r=ROOMS[i];titleEl.innerHTML=r.t;descEl.textContent=r.d;
+      if(sw){head.classList.remove('sw');void head.offsetWidth;head.classList.add('sw');}}
     function focusRoom(i,fromChip){
       cur=i;closePop();openPin=i;pins[i].classList.add('on');
+      // 相机缓缓走向该房间（走动感）
+      cam.tx=ROOMS[i].u;cam.ty=ROOMS[i].v;cam.tzoom=Math.max(cam.zoom,1.18);clampCam();
       chips.forEach(function(c,k){c.setAttribute('aria-current',k===i?'true':'false');});
       mpDots.forEach(function(d,k){d.classList.toggle('on',k===i);});
       setHead(i,true);
@@ -3200,12 +3262,10 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
       veil.classList.add('go');
       setTimeout(function(){veil.classList.remove('go');if(typeof go==='function')go(view);},420);
     }
-    // 热点按钮
     pinsBox.addEventListener('click',function(e){
       var dot=e.target.closest('.tour-pin-dot');
       if(dot){var i=+dot.parentNode.dataset.i;if(openPin===i)closePop();else focusRoom(i);return;}
-      var g=e.target.closest('.btn-go');
-      if(g){enterRoom(g.dataset.go);return;}
+      var g=e.target.closest('.btn-go');if(g){enterRoom(g.dataset.go);return;}
       var sv=e.target.closest('.btn-save');
       if(sv){var id=sv.dataset.save;
         if(saved[id]){delete saved[id];sv.classList.remove('saved');sv.textContent='收进收藏';}
@@ -3215,7 +3275,6 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     chipsBox.addEventListener('click',function(e){var b=e.target.closest('button');if(b)focusRoom(+b.dataset.i,true);});
     planBox.addEventListener('click',function(e){var c=e.target.closest('.tp-card');if(c)enterRoom(c.dataset.go);});
     mapBox.addEventListener('click',function(){setPlan(false);});
-    // 收藏盒
     function renderBox(){
       var ids=Object.keys(saved);boxN.textContent=ids.length;
       box.innerHTML='<h2>我的收藏</h2><p>收进盒子的房间，随时可以推门再访。</p>'
@@ -3229,45 +3288,81 @@ body.theme-light .toast{background:#2e2b27;color:#faf7f0}
     function bumpBox(){boxN.classList.remove('hit');void boxN.offsetWidth;boxN.classList.add('hit');}
     boxBtn.addEventListener('click',function(){box.classList.toggle('open');});
     renderBox();
-    // 模式切换（漫游 / 房间一览）
-    function setPlan(on){
-      plan=on;document.body.classList.toggle('tour-plan',on);
+    function setPlan(on){plan=on;document.body.classList.toggle('tour-plan',on);
       document.querySelectorAll('#tourModes button').forEach(function(b){b.setAttribute('aria-pressed',(on?'plan':'walk')===b.dataset.m?'true':'false');});
-      if(!on)closePop();
-    }
+      if(!on)closePop();}
     document.getElementById('tourModes').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setPlan(b.dataset.m==='plan');});
-    // 灯光面板：夜色/白昼、音乐、热点开关
     var lightSw=document.getElementById('tourLight'),musicSw=document.getElementById('tourMusicSw'),pinSw=document.getElementById('tourPinSw');
     function syncThemeLabel(){var light=document.body.classList.contains('theme-light');
+      cam.tab=light?1:0;cam.tdim=light?1.02:.96;
       lightSw.setAttribute('aria-checked',light?'false':'true');lightSw.querySelector('span').textContent=light?'白昼灯光':'夜色灯光';}
-    syncThemeLabel();
-    lightSw.addEventListener('click',function(){var tb=document.getElementById('themeBtn');if(tb)tb.click();setTimeout(syncThemeLabel,30);});
+    lightSw.addEventListener('click',function(){var tb=document.getElementById('themeBtn');if(tb)tb.click();setTimeout(syncThemeLabel,40);});
     musicSw.addEventListener('click',function(){var mb=document.getElementById('musicBtn');if(mb)mb.click();
-      setTimeout(function(){musicSw.setAttribute('aria-checked',mb&&/开/.test(mb.textContent)?'true':'false');},30);});
+      setTimeout(function(){musicSw.setAttribute('aria-checked',mb&&/开/.test(mb.textContent)?'true':'false');},40);});
     pinSw.addEventListener('click',function(){pinsOn=!pinsOn;pinSw.setAttribute('aria-checked',pinsOn?'true':'false');
       pinsBox.style.display=pinsOn?'':'none';if(!pinsOn)closePop();});
-    // 场景拖拽环视（平移背景与热点，带边界回弹）
-    var maxPan=90;
-    canvas.addEventListener('pointerdown',function(e){
-      if(e.target.closest('.pin'))return;
-      drag={sx:e.clientX,sy:e.clientY,ox:panX,oy:panY};canvas.classList.add('drag');canvas.setPointerCapture(e.pointerId);closePop();
+    // 主题外部切换（顶栏 ◐）也要同步 WebGL 灯光
+    var themeBtn=document.getElementById('themeBtn');
+    if(themeBtn)themeBtn.addEventListener('click',function(){setTimeout(syncThemeLabel,40);});
+    syncThemeLabel();cam.ab=cam.tab;cam.dim=cam.tdim;
+
+    /* ---------- 拖拽环视 / 滚轮缩放 / WASD 走动 ---------- */
+    wrap.addEventListener('pointerdown',function(e){
+      if(e.target.closest('.pin,.tour-pop,.tour-chips,.tour-modes,.tour-panel,.tour-boxbtn,.tour-box,.sl-tools'))return;
+      drag={sx:e.clientX,sy:e.clientY,cx:cam.tx,cy:cam.ty};wrap.classList.add('drag');
+      if(wrap.setPointerCapture)wrap.setPointerCapture(e.pointerId);closePop();
     });
-    canvas.addEventListener('pointermove',function(e){
+    wrap.addEventListener('pointermove',function(e){
       if(!drag)return;
-      tx=Math.max(-maxPan,Math.min(maxPan,drag.ox+(e.clientX-drag.sx)*.35));
-      ty=Math.max(-maxPan,Math.min(maxPan,drag.oy+(e.clientY-drag.sy)*.35));
+      var vu=visU/cam.zoom,vv=visV/cam.zoom;
+      cam.tx=drag.cx-(e.clientX-drag.sx)/W*vu;
+      cam.ty=drag.cy-(e.clientY-drag.sy)/H*vv;
+      clampCam();
     });
-    function endDrag(){drag=null;canvas.classList.remove('drag');tx*=.55;ty*=.55;}
-    canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
-    canvas.addEventListener('wheel',function(e){e.preventDefault();
-      tx=Math.max(-maxPan,Math.min(maxPan,tx-e.deltaX*.35));ty=Math.max(-maxPan,Math.min(maxPan,ty-e.deltaY*.35));},{passive:false});
-    function frame(){ox+=(tx-ox)*.08;oy+=(ty-oy)*.08;
-      bg.style.transform='translate3d('+ox.toFixed(1)+'px,'+oy.toFixed(1)+'px,0) scale(1.04)';
-      pinsBox.style.transform='translate3d('+(ox*.6).toFixed(1)+'px,'+(oy*.6).toFixed(1)+'px,0)';
-      requestAnimationFrame(frame);}
+    function endDrag(){drag=null;wrap.classList.remove('drag');}
+    wrap.addEventListener('pointerup',endDrag);wrap.addEventListener('pointercancel',endDrag);
+    wrap.addEventListener('wheel',function(e){e.preventDefault();
+      cam.tzoom=Math.max(1,Math.min(2.2,cam.tzoom-(e.deltaY>0?.08:.08)));clampCam();},{passive:false});
+    addEventListener('keydown',function(e){if(/^(Key[WASD]|Arrow)/.test(e.code)){keys[e.code]=true;}});
+    addEventListener('keyup',function(e){if(keys[e.code])delete keys[e.code];});
+
+    /* ---------- 主循环：相机插值 + WebGL 绘制 + 热点投影 ---------- */
+    var t0=performance.now();
+    function frame(now){
+      var dt=Math.min(.05,(now-t0)/1000)||.016;t0=now;
+      // 键盘走动
+      var sp=dt*.28/cam.zoom;
+      if(keys.KeyW||keys.ArrowUp)cam.ty-=sp;
+      if(keys.KeyS||keys.ArrowDown)cam.ty+=sp;
+      if(keys.KeyA||keys.ArrowLeft)cam.tx-=sp;
+      if(keys.KeyD||keys.ArrowRight)cam.tx+=sp;
+      clampCam();
+      var k=1-Math.pow(.001,dt); // 平滑系数
+      cam.cx+=(cam.tx-cam.cx)*k;cam.cy+=(cam.ty-cam.cy)*k;
+      cam.zoom+=(cam.tzoom-cam.zoom)*k;
+      cam.ab+=(cam.tab-cam.ab)*Math.min(1,dt*4);
+      cam.dim+=(cam.tdim-cam.dim)*Math.min(1,dt*4);
+      if(useGL){
+        gl.useProgram(prog);
+        var vu=visU/cam.zoom,vv=visV/cam.zoom;
+        gl.uniform4f(prog.uCam,cam.cx,cam.cy,vu,vv);
+        gl.uniform1f(prog.ab,cam.ab);gl.uniform1f(prog.dim,cam.dim);
+        gl.uniform1f(prog.time,(now*.001)%100);gl.uniform2f(prog.res,W,H);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      }else{
+        var p=project(.5,.5);
+        wrap.style.backgroundPosition=(50+(cam.cx-.5)*100)+'% '+(50+(cam.cy-.5)*100)+'%';
+        wrap.style.backgroundSize=Math.round(100*cam.zoom)+'%';
+      }
+      // 热点按相机实时投影，牢牢锚定在咖啡馆场景上
+      if(pinsOn)for(var i=0;i<ROOMS.length;i++){
+        var pt=project(ROOMS[i].u,ROOMS[i].v);
+        pins[i].style.left=pt.x.toFixed(1)+'px';pins[i].style.top=pt.y.toFixed(1)+'px';
+      }
+      requestAnimationFrame(frame);
+    }
     requestAnimationFrame(frame);
-    // 回到首页时复位
-    document.getElementById('homeBrand').addEventListener('click',function(){closePop();box.classList.remove('open');setPlan(false);});
+    document.getElementById('homeBrand').addEventListener('click',function(){closePop();box.classList.remove('open');setPlan(false);cam.tzoom=1;cam.tx=.5;cam.ty=.5;clampCam();});
   })();
 
   /* ---------- 主页漂浮光点特效 ---------- */
