@@ -941,7 +941,6 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     </button>
     <div class="top-spacer"></div>
     <button class="btn btn-sm btn-ghost" id="backPrevBtn" type="button" title="返回上一页" style="display:none">‹ 返回上一页</button>
-    <button class="btn btn-sm btn-ghost" id="musicBtn" type="button" title="开启 / 关闭背景音乐">♪ 音乐</button>
     <button class="btn btn-sm btn-ghost" id="themeBtn" type="button" title="切换黑金 / 白色主题">◐ 白色</button>
     <button class="btn btn-sm btn-ghost" id="topHallBtn" type="button">全部栏目</button>
     <button class="live-pill" id="livePill" type="button" title="点击查看开播状态详情">
@@ -3218,7 +3217,7 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
   // 门厅快捷工具（复用顶栏对应按钮的点击逻辑）
   document.querySelectorAll('.hall-tools [data-ht]').forEach(function(b){
     b.addEventListener('click',function(){
-      var map={manager:'managerBtn',theme:'themeBtn',music:'musicBtn',account:'accountBtn'};
+      var map={manager:'managerBtn',theme:'themeBtn',account:'accountBtn'};
       var el=document.getElementById(map[b.dataset.ht]);
       if(el)el.click();
     });
@@ -3390,17 +3389,14 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     }
     load();
   }
-  /* ---------- 优雅纯音乐 + 操作效果音（Web Audio 合成，零外部依赖） ---------- */
-  var MUSIC_KEY='aube_music_v1';
-  var musicOn=(function(){try{return localStorage.getItem(MUSIC_KEY)!=='off';}catch(e){return true;}})();
-  var AC=null,musicGain=null,sfxGain=null,bgmTimer=null,bgmStep=0,audioReady=false;
+  /* ---------- 操作效果音（Web Audio 合成，零外部依赖，无背景音乐） ---------- */
+  var AC=null,sfxGain=null,audioReady=false;
 
   function ensureAudio(){
     if(AC)return AC;
     var Ctx=window.AudioContext||window.webkitAudioContext;
     if(!Ctx)return null;
     AC=new Ctx();
-    musicGain=AC.createGain();musicGain.gain.value=0;musicGain.connect(AC.destination);
     sfxGain=AC.createGain();sfxGain.gain.value=0.16;sfxGain.connect(AC.destination);
     audioReady=true;
     return AC;
@@ -3415,116 +3411,12 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
     g.gain.setValueAtTime(0.0001,start);
     g.gain.exponentialRampToValueAtTime(vol,start+0.015);
     g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
-    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(dest||musicGain);
+    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(dest||sfxGain);
     o.start(start);o2.start(start);o.stop(start+dur+0.05);o2.stop(start+dur+0.05);
-  }
-  function midiHz(m){return 440*Math.pow(2,(m-69)/12);}
-  // 小提琴音色：双锯齿波微失谐 + 低通柔化 + 5Hz 颤音 + 慢运弓包络
-  function violin(freq,start,dur,vol){
-    if(!AC)return;
-    var o1=AC.createOscillator(),o2=AC.createOscillator();
-    o1.type='sawtooth';o2.type='sawtooth';
-    o1.frequency.value=freq;o2.frequency.value=freq*1.0035;
-    var lfo=AC.createOscillator(),lfoG=AC.createGain();
-    lfo.frequency.value=5.2;lfoG.gain.value=freq*0.0055; // 揉弦颤音
-    lfo.connect(lfoG);lfoG.connect(o1.frequency);lfoG.connect(o2.frequency);
-    var filt=AC.createBiquadFilter();filt.type='lowpass';
-    filt.frequency.value=Math.min(2400,freq*4.2);filt.Q.value=0.7;
-    var mix=AC.createGain();mix.gain.value=0.5;
-    var env=AC.createGain();
-    var a=Math.min(0.24,dur*0.32),r=Math.min(0.45,dur*0.36);
-    env.gain.setValueAtTime(0.0001,start);
-    env.gain.linearRampToValueAtTime(vol,start+a);
-    env.gain.setValueAtTime(vol,start+dur-r);
-    env.gain.exponentialRampToValueAtTime(0.0001,start+dur);
-    o1.connect(mix);o2.connect(mix);mix.connect(filt);filt.connect(env);env.connect(musicGain);
-    o1.start(start);o2.start(start);lfo.start(start);
-    o1.stop(start+dur+0.05);o2.stop(start+dur+0.05);lfo.stop(start+dur+0.05);
-  }
-  // 柔和弦乐铺底（低音 + 和弦长音）
-  function padChord(notes,start,dur,vol){
-    if(!AC)return;
-    notes.forEach(function(fq,idx){
-      var o=AC.createOscillator(),g=AC.createGain();
-      o.type=idx===0?'triangle':'sine';o.frequency.value=fq;
-      var v=idx===0?vol*1.3:vol;
-      g.gain.setValueAtTime(0.0001,start);
-      g.gain.linearRampToValueAtTime(v,start+0.6);
-      g.gain.setValueAtTime(v,start+dur-0.7);
-      g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
-      o.connect(g);g.connect(musicGain);
-      o.start(start);o.stop(start+dur+0.05);
-    });
-  }
-  // 《她坠入爱河》同风格纯音乐：F 大调温柔抒情夜曲，16 小节浪漫七和弦进行
-  // 小提琴连奏主旋律 + 轻柔钢琴琶音铺底，情绪由低回→上扬心动→温柔回落
-  var BEAT_MS=680,BEAT_S=BEAT_MS/1000;
-  // 按拍索引（64 拍 = 16 小节），每拍可为 null 或 {音高 MIDI, 时值拍数}
-  var MELODY=[
-    {n:69,d:1},null,{n:72,d:1},{n:76,d:2}, // 小节1 Fmaj7  温柔起句
-    {n:74,d:2},null,{n:72,d:1},{n:69,d:1}, // 小节2 Dm7
-    {n:70,d:2},null,{n:72,d:1},{n:74,d:1}, // 小节3 Bbmaj7
-    {n:72,d:3},null,null,null,             // 小节4 C7      轻停
-    {n:77,d:2},null,{n:76,d:1},{n:72,d:1}, // 小节5 Fmaj7  上扬·心动
-    {n:76,d:2},null,{n:74,d:1},{n:72,d:1}, // 小节6 Am7
-    {n:74,d:2},null,{n:72,d:1},{n:69,d:1}, // 小节7 Dm7
-    {n:70,d:2},null,{n:69,d:2},null,       // 小节8 Gm7
-    {n:74,d:2},null,{n:77,d:1},{n:76,d:1}, // 小节9 Bbmaj7
-    {n:74,d:2},null,{n:72,d:2},null,       // 小节10 C7
-    {n:76,d:2},null,{n:77,d:1},{n:79,d:1}, // 小节11 Fmaj7  高潮·坠入爱河
-    {n:77,d:3},null,null,null,             // 小节12 Dm7    余韵
-    {n:74,d:2},null,{n:72,d:1},{n:70,d:1}, // 小节13 Gm7
-    {n:72,d:2},null,{n:74,d:1},{n:72,d:1}, // 小节14 C7
-    {n:69,d:2},null,{n:72,d:2},null,       // 小节15 Fmaj7  回落
-    {n:65,d:4},null,null,null              // 小节16 Fmaj7  温柔收尾
-  ];
-  var CHORDS=[
-    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)], // Fmaj7
-    [midiHz(38),midiHz(57),midiHz(60),midiHz(65)], // Dm7
-    [midiHz(46),midiHz(58),midiHz(62),midiHz(65)], // Bbmaj7
-    [midiHz(36),midiHz(60),midiHz(64),midiHz(67)], // C7
-    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)], // Fmaj7
-    [midiHz(45),midiHz(57),midiHz(60),midiHz(64)], // Am7
-    [midiHz(38),midiHz(57),midiHz(60),midiHz(65)], // Dm7
-    [midiHz(43),midiHz(58),midiHz(62),midiHz(65)], // Gm7
-    [midiHz(46),midiHz(58),midiHz(62),midiHz(65)], // Bbmaj7
-    [midiHz(36),midiHz(58),midiHz(62),midiHz(64)], // C7
-    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)], // Fmaj7
-    [midiHz(38),midiHz(57),midiHz(60),midiHz(65)], // Dm7
-    [midiHz(43),midiHz(58),midiHz(62),midiHz(65)], // Gm7
-    [midiHz(36),midiHz(58),midiHz(62),midiHz(64)], // C7
-    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)], // Fmaj7
-    [midiHz(41),midiHz(60),midiHz(64),midiHz(69)]  // Fmaj7
-  ];
-  function scheduleBgm(){
-    if(!AC||!musicOn)return;
-    if(AC.state==='suspended')AC.resume();
-    var beat=bgmStep%64,t=AC.currentTime+0.03;
-    var bar=Math.floor(beat/4),bIn=beat%4,ch=CHORDS[bar];
-    if(bIn===0)padChord(ch,t,BEAT_S*4.1,0.015);
-    // 轻柔钢琴琶音：每拍点一个和弦内音，像流水般托住主旋律
-    note([ch[1],ch[2],ch[3],ch[2]][bIn],t,BEAT_S*1.5,0.020);
-    var m=MELODY[beat];
-    if(m&&m.n)violin(midiHz(m.n),t,BEAT_S*m.d*0.97,0.082);
-    bgmStep++;
-    if(bgmStep>=64)bgmStep=0;
-  }
-  function startBgm(){
-    if(!ensureAudio())return;
-    if(AC.state==='suspended')AC.resume();
-    musicGain.gain.cancelScheduledValues(AC.currentTime);
-    musicGain.gain.setTargetAtTime(0.5,AC.currentTime,0.4);
-    if(bgmTimer)return;
-    scheduleBgm();
-    bgmTimer=setInterval(scheduleBgm,BEAT_MS);
-  }
-  function stopBgm(){
-    if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
-    if(musicGain&&AC)musicGain.gain.setTargetAtTime(0.0001,AC.currentTime,0.25);
   }
   // 操作效果音：轻触 / 成功 / 翻牌
   function sfx(kind){
-    if(!audioReady||!AC)return;
+    if(!ensureAudio())return;
     if(AC.state==='suspended')AC.resume();
     var t=AC.currentTime;
     if(kind==='success'){
@@ -3537,36 +3429,10 @@ body.topbar-collapsed .top-toggle-btn{transform:scale(1)}
       note(587.33,t,0.12,0.28,sfxGain); // click 轻叮
     }
   }
-  function updateMusicBtn(){
-    var b=document.getElementById('musicBtn');
-    if(b)b.textContent=musicOn?'♪ 音乐开':'♪ 音乐关';
-    document.querySelectorAll('.hall-tools [data-ht="music"]').forEach(function(el){
-      el.textContent=musicOn?'♪ 关闭音乐':'♪ 开启音乐';
-    });
-  }
-  function toggleMusic(){
-    musicOn=!musicOn;
-    try{localStorage.setItem(MUSIC_KEY,musicOn?'on':'off');}catch(e){}
-    if(musicOn)startBgm();else stopBgm();
-    updateMusicBtn();
-    sfx('click');
-  }
-  document.getElementById('musicBtn').addEventListener('click',toggleMusic);
-  updateMusicBtn();
-
-  // 首次用户手势后启动背景音乐（浏览器自动播放策略要求）
-  function firstGesture(){
-    if(musicOn){ensureAudio();startBgm();}
-    window.removeEventListener('pointerdown',firstGesture);
-    window.removeEventListener('keydown',firstGesture);
-  }
-  window.addEventListener('pointerdown',firstGesture,{passive:true});
-  window.addEventListener('keydown',firstGesture);
 
   // 全局操作效果音（事件委托，覆盖按钮 / 门厅卡 / 底部栏 / 快捷入口 / 翻牌）
   document.addEventListener('click',function(e){
     var t=e.target;
-    if(t.closest('#musicBtn')||t.closest('[data-ht="music"]'))return; // 开关自带音效
     if(t.closest('.flip-card,.mail-card,.mc-inner,[data-flip]')){sfx('flip');return;}
     if(t.closest('button,.btn,.hall-card,.m-tabbar .mt-item,.h3-orb,.bh-enter,.ht-btn,a.action,a[data-go]'))sfx('click');
   });
